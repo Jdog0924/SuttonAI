@@ -1,73 +1,71 @@
 # Sutton AI
 
-Sutton AI is an independent AI assistant project with a browser-based chat interface and serverless API routes for text conversations and image generation.
+Sutton AI is an independent, browser-based AI workspace for everyday questions, writing, research-style analysis, image-aware conversations, and coding help.
 
-## Features
+## What is included
 
-- Responsive chat interface with a sidebar for conversations.
-- Text conversations powered by the Groq API.
-- Image-aware chat support for user-provided images.
-- Image generation through Cloudflare Workers AI using FLUX.1 schnell.
-- Optional user memory context passed with chat requests.
-- Request validation and basic error handling in the API routes.
+- A redesigned, responsive chat interface with a calm, understated dark theme.
+- Separate Chat, Code, and Research modes.
+- Server-side provider routing for Claude, Groq, and OpenAI.
+- Automatic routing: Code mode prefers Claude when configured; otherwise it uses Groq.
+- Manual provider selection when the corresponding API key is configured.
+- Image attachments for models that support image input.
+- Existing Cloudflare Workers AI image generation endpoint.
+- Optional browser-local conversation history and user-managed memory notes.
+- Incognito conversations that are not saved to browser storage and do not send memory.
+- Voice dictation where the browser supports the Web Speech API.
 
-## Project structure
+## Provider setup
 
-```text
-.
-├── api/
-│   ├── chat.js    # Chat and image-understanding endpoint
-│   └── image.js   # Image-generation endpoint
-├── index.html     # Browser interface
-└── package.json   # Enables ES module syntax
-```
+Add provider credentials in **Vercel → Project → Settings → Environment Variables**. Never put provider keys in browser code or commit them to GitHub.
 
-## API configuration
+| Variable | Required for | Default / notes |
+| --- | --- | --- |
+| `GROQ_API_KEY` | Groq chat and automatic fallback | Existing provider |
+| `MODEL` | Optional Groq model override | `openai/gpt-oss-120b` |
+| `ANTHROPIC_API_KEY` | Claude and automatic Code mode routing | Claude API key |
+| `CLAUDE_MODEL` | Optional Claude model override | `claude-opus-5-5` |
+| `OPENAI_API_KEY` | OpenAI provider option | OpenAI API key |
+| `OPENAI_MODEL` | Optional OpenAI model override | `gpt-5.1` |
+| `CLOUDFLARE_ACCOUNT_ID` | Image generation | Existing Cloudflare account |
+| `CLOUDFLARE_API_TOKEN` | Image generation | Token with Workers AI permissions |
 
-The API routes read credentials and model settings from environment variables. Add these in your deployment platform's environment settings. Do not commit API keys or other secrets to this repository.
+After adding or changing environment variables, redeploy the Vercel project so the serverless functions receive them.
 
-### Chat endpoint
+## How model routing works
 
-`api/chat.js` sends chat requests to Groq.
+- **Auto select + Chat:** uses Groq.
+- **Auto select + Code:** uses Claude when `ANTHROPIC_API_KEY` is configured; otherwise it uses Groq.
+- **Auto select + Research:** uses Groq with research-oriented instructions.
+- **Claude / Groq / OpenAI:** manually selects that provider. The matching server-side key must exist.
 
-Required:
-- `GROQ_API_KEY`
+Provider APIs are billed independently. Sutton AI does not include provider subscriptions or free API usage. Check each provider's pricing and usage limits before enabling it.
 
-Optional:
-- `MODEL`: text model name. Defaults to `openai/gpt-oss-120b`.
-- `VISION_MODEL`: model used when supported image attachments are included. Defaults to `qwen/qwen3.8-27b`.
+## Important capability boundary
 
-The route accepts POST requests containing a `messages` array. It keeps a limited recent conversation history, filters message roles, and only forwards supported image data URLs within its size limits.
+Code mode is a coding-focused assistant. It can explain code, design implementations, review snippets, debug errors, and generate patches. This version does **not** include a remote terminal, filesystem access, repository write access, browser automation, or a persistent Claude Code-style agent runtime. Those require a separate, permissioned execution environment and should not be simulated by a chat prompt.
 
-### Image-generation endpoint
-
-`api/image.js` sends prompts to Cloudflare Workers AI using `@cf/black-forest-labs/flux-1-schnell`.
-
-Required:
-- `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_API_TOKEN`
-
-The route accepts POST requests with a non-empty `prompt` and returns the generated image as a data URL.
+Research mode currently provides structured analysis, but it does not independently browse the live web or attach verified citations. Add a search provider and source-handling workflow before marketing it as live web research.
 
 ## Local development
 
-The repository uses ES modules. The API handlers are written in the Vercel serverless-function format, so run the project in a compatible environment with the required environment variables configured.
+This is a Vercel serverless project using native ES modules and no frontend build step.
 
-For local testing with Vercel CLI:
+1. Install Node.js and the Vercel CLI.
+2. Clone the repository.
+3. Add the environment variables above to your local Vercel environment.
+4. Run `vercel dev`.
 
-1. Install the Vercel CLI.
-2. Configure the environment variables listed above in your local environment or Vercel project settings.
-3. Run `vercel dev` from the repository root.
+The frontend is `index.html`; API routes are in `api/`.
 
-The browser interface is in `index.html`.
+## Privacy and security
 
-## Security notes
+- Provider credentials stay in server-side environment variables.
+- Conversation history and memory notes are stored in the current browser's local storage.
+- Incognito chats are not written to local storage and do not include memory in API requests. The request still passes through the configured provider to generate a reply.
+- Do not enter highly sensitive information into a third-party model unless you understand that provider's data and retention policies.
+- Review provider usage limits and billing controls.
 
-- Keep all API credentials in environment variables.
-- Never expose provider tokens in browser-side code.
-- Rotate a key immediately if it is accidentally committed.
-- Review provider usage limits and billing settings in the provider dashboards.
+## Deployment
 
-## Current scope
-
-This repository contains the chat interface and the two API routes described above. Deployment configuration and provider credentials are managed outside the repository.
+Vercel deploys the project from the connected GitHub repository. Preview deployments can be used to test changes before merging them into the production branch.
