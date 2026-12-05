@@ -9,7 +9,7 @@ Sutton AI is an independent, browser-based AI workspace for everyday questions, 
 - Server-side provider routing for Claude, Groq, and OpenAI.
 - Automatic routing: Code mode prefers Claude when configured; otherwise it uses Groq.
 - Manual provider selection when the corresponding API key is configured.
-- Image attachments for models that support image input.
+- Image attachments for models that support image input, plus small text and source-code file attachments for code review.
 - Existing Cloudflare Workers AI image generation endpoint.
 - Optional browser-local conversation history and user-managed memory notes.
 - Incognito conversations that are not saved to browser storage and do not send memory.
