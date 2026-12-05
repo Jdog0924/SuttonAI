@@ -4,7 +4,7 @@ const MODE_GUIDANCE = {
   general: "",
   code: "You are in Development mode. Think like a senior software engineer. Clarify requirements when essential, inspect provided code carefully, explain root causes, provide complete implementations, tests, and security considerations. Do not claim to execute code or modify files unless an execution tool actually did so.",
   writing: "You are in Writing mode. Produce polished, natural writing suited to the requested audience. Preserve the user's voice and avoid generic filler.",
-  research: "You are in Research mode. Be explicit about what is known versus uncertain. You do not have live web access in this chat endpoint, so never claim to have searched the web or invent citations. Ask for sources or explain that live research integration is not configured."
+  research: "You are in Research mode. Analyze the supplied live search results carefully, distinguish facts from uncertainty, note conflicting or dated evidence, and cite sources using their exact URLs. Never invent sources, facts, or citations. If no search results are supplied, say that live research was not performed."
 };
 
 const MODELS = {
@@ -101,7 +101,8 @@ export default async function handler(req, res) {
   const selected = chooseModel(typeof body.model === "string" ? body.model : "auto", mode, hasImage);
   if (!selected) return res.status(503).json({ error: "No AI provider is configured. Add GROQ_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in your Vercel environment variables." });
   const memory = Array.isArray(body.memory) ? body.memory.filter((item) => typeof item === "string").slice(0, 30).map((item) => item.slice(0, 200)) : [];
-  const system = BASE + (MODE_GUIDANCE[mode] ? "\n\n" + MODE_GUIDANCE[mode] : "") + (memory.length ? "\n\nUser preferences and context, use only when relevant:\n- " + memory.join("\n- ") : "");
+  const researchContext = typeof body.researchContext === "string" ? body.researchContext.slice(0, 24000) : "";
+  const system = BASE + (MODE_GUIDANCE[mode] ? "\n\n" + MODE_GUIDANCE[mode] : "") + (memory.length ? "\n\nUser preferences and context, use only when relevant:\n- " + memory.join("\n- ") : "") + (researchContext ? "\n\nLive web search results. Use only these sources for claims attributed to browsing, cite URLs in the response, and mention uncertainty:\n" + researchContext : "");
   const providers = {
     groq: () => callOpenAICompatible({ key: process.env.GROQ_API_KEY, base: "https://api.groq.com/openai/v1", model: selected.model, messages, system, hasImage }),
     openai: () => callOpenAICompatible({ key: process.env.OPENAI_API_KEY, base: "https://api.openai.com/v1", model: selected.model, messages, system, hasImage }),
