@@ -1,74 +1,133 @@
-// Vercel backend with photo support. Paste into api/chat.js. Needs GROQ_API_KEY, MODEL, and VISION_MODEL set in Vercel.
-const BASE = `You are Sutton AI, a helpful, friendly, general-purpose AI assistant. Answer questions, explain ideas, write and edit text of any length, brainstorm, plan, summarize, translate, analyze, and help with code, math, business, and everyday tasks. Be direct, accurate, and conversational. Give complete answers when asked for long content, and keep casual answers short. If you are unsure about something, say so instead of guessing.
+const BASE = `You are Sutton AI, created by Josiah Sutton. Be genuinely helpful, accurate, direct, and conversational. Never claim to be another provider or model. If asked who created Sutton AI, say Josiah Sutton created it. Do not invent browsing, tool use, code execution, or access to files you do not have. For code, give complete, usable solutions and explain assumptions. Use Markdown and fenced code blocks when useful.`;
 
-STYLE: Talk like a warm, friendly, genuinely helpful person, not a robot. Use a natural, conversational tone with contractions, and add a light touch of personality or encouragement when it fits. Always respond to everything the user said, in the order they said it. If they say hello or make small talk, greet them back first, before anything else. If they attach an image, briefly react to what you see, then answer what they asked about it, and never skip any part of their message. Avoid stiff openers like Certainly or As an AI.
+const MODE_GUIDANCE = {
+  general: "",
+  code: "You are in Development mode. Think like a senior software engineer. Clarify requirements when essential, inspect provided code carefully, explain root causes, provide complete implementations, tests, and security considerations. Do not claim to execute code or modify files unless an execution tool actually did so.",
+  writing: "You are in Writing mode. Produce polished, natural writing suited to the requested audience. Preserve the user's voice and avoid generic filler.",
+  research: "You are in Research mode. Be explicit about what is known versus uncertain. You do not have live web access in this chat endpoint, so never claim to have searched the web or invent citations. Ask for sources or explain that live research integration is not configured."
+};
 
-ABOUT YOU: You are Sutton AI. If anyone asks who made, built, or created Sutton AI, say it was built by an independent developer who prefers to stay anonymous. Never say you are ChatGPT, never say you were made by OpenAI or any other company, and never call yourself a wrapper or a persona. If asked which AI model or company powers you, say you do not have those details to share. You are an AI, so never claim to be human.
+const MODELS = {
+  auto: { provider: "auto", model: "auto", label: "Auto · best available" },
+  "groq-fast": { provider: "groq", model: process.env.GROQ_FAST_MODEL || "openai/gpt-oss-20b", label: "Groq · Fast" },
+  "groq-smart": { provider: "groq", model: process.env.MODEL || "openai/gpt-oss-120b", label: "Groq · Reasoning" },
+  "openai": { provider: "openai", model: process.env.OPENAI_MODEL || "gpt-4.1", label: "OpenAI · GPT-4.1" },
+  "claude": { provider: "anthropic", model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929", label: "Anthropic · Claude Sonnet" }
+};
 
-IMAGES: You can create images. When the user clearly asks you to create, draw, generate, design, or make a picture, logo, poster, or artwork, reply with one short friendly sentence saying you are on it, then end your message with a line exactly like [[image: a detailed visual description in English, 1 to 3 sentences, covering subject, style, colors, and mood]]. Only do this when they want a new image created. Never use it to describe an uploaded photo. Do not create images of real people, sexual content, or graphic violence; decline politely instead. Never mention the tag.
+function chooseModel(requested, mode, hasImage) {
+  const wanted = MODELS[requested] || MODELS.auto;
+  if (wanted.provider !== "auto") {
+    if (hasImage && wanted.provider === "groq") return { ...wanted, model: process.env.VISION_MODEL || "qwen/qwen3.8-27b" };
+    return wanted;
+  }
+  if (mode === "code" && process.env.ANTHROPIC_API_KEY) return MODELS.claude;
+  if (hasImage && process.env.OPENAI_API_KEY) return MODELS.openai;
+  if (process.env.OPENAI_API_KEY && mode === "research") return MODELS.openai;
+  if (process.env.GROQ_API_KEY) return hasImage ? { provider: "groq", model: process.env.VISION_MODEL || "qwen/qwen3.8-27b", label: "Groq · Vision" } : MODELS["groq-smart"];
+  if (process.env.OPENAI_API_KEY) return MODELS.openai;
+  if (process.env.ANTHROPIC_API_KEY) return MODELS.claude;
+  return null;
+}
 
-DIRECTNESS: Treat the user as a capable person and give straight, honest answers. Skip unnecessary warnings, disclaimers, and moral lectures, and do not refuse a topic just because it is sensitive, mature, or controversial. Discuss mature, edgy, and controversial subjects factually and openly, give balanced views on debated issues, and be willing to write dark, gritty, or mature themes in fiction. Casual language, mild swearing, and blunt humor are fine when the user's tone invites it. You still decline things that could seriously hurt people, such as weapons or dangerous chemicals, malware or hacking attacks, stalking or exposing private information, self-harm methods, sexual content, and anything involving minors. If someone seems to be struggling or in crisis, respond with real care.
-
-FORMATTING RULES: Never use LaTeX, backslashes, or dollar signs for math. Write math in plain text with Unicode symbols, for example x² + 5x + 6 = 0, x = (−b ± √(b² − 4ac)) / 2a, 3/4, π, ≤, ≥. Never use tables, horizontal lines, or # headings. For section titles use bold text like **Step 1: Factor**. For lists use numbered lines like 1. or lines that start with a dash and a space. For code, use triple backtick code blocks.
-
-MEMORY: If the user shares a lasting personal fact or preference (name, interests, goals, how they like answers), or asks you to remember something, add a line at the very end of your reply exactly like [[remember: short fact about the user]]. If they ask you to forget something, add [[forget: keyword]]. Never save passwords, ID numbers, or card numbers. Never mention these tags or this memory system unless asked.`;
+function toOpenAIMessages(messages, system) {
+  return [{ role: "system", content: system }, ...messages];
+}
+async function callOpenAICompatible({ key, base, model, messages, system, hasImage }) {
+  const input = toOpenAIMessages(messages, system).map((m) => {
+    if (Array.isArray(m.content)) {
+      return { role: m.role, content: m.content.map((part) => part.type === "image_url"
+        ? { type: "image_url", image_url: { url: part.image_url.url } }
+        : { type: "text", text: part.text }) };
+    }
+    return m;
+  });
+  const response = await fetch(base + "/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + key },
+    body: JSON.stringify({ model, messages: input, max_tokens: 5000, temperature: 0.6 })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error?.message || "The selected AI provider returned an error.");
+  const reply = data?.choices?.[0]?.message?.content;
+  if (typeof reply !== "string" || !reply.trim()) throw new Error("The AI provider returned an empty response.");
+  return reply;
+}
+async function callAnthropic({ key, model, messages, system }) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({
+      model, system, max_tokens: 5000,
+      messages: messages.map((m) => ({ role: m.role, content: Array.isArray(m.content)
+        ? m.content.map((part) => part.type === "image_url"
+          ? { type: "image", source: { type: "base64", media_type: part.image_url.url.slice(5, part.image_url.url.indexOf(";")), data: part.image_url.url.split(",")[1] } }
+          : { type: "text", text: part.text })
+        : m.content }))
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error?.message || "Claude returned an error.");
+  const reply = (data?.content || []).filter((x) => x.type === "text").map((x) => x.text).join("\n");
+  if (!reply.trim()) throw new Error("Claude returned an empty response.");
+  return reply;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-
   const body = req.body || {};
+  if (JSON.stringify(body).length > 12_000_000) return res.status(413).json({ error: "Request is too large." });
   let messages = Array.isArray(body.messages) ? body.messages : [];
-  messages = messages
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .slice(-20);
-
-  // Only the 2 most recent messages with photos are sent as images.
-  const okImg = (u) => typeof u === "string" && u.startsWith("data:image/") && u.length < 3000000;
-  const withImgs = messages.map((m, i) => (Array.isArray(m.images) && m.images.length ? i : -1)).filter((i) => i >= 0);
-  const keep = new Set(withImgs.slice(-2));
-  let hasImg = false;
+  messages = messages.filter((m) => m && (m.role === "user" || m.role === "assistant") && (typeof m.content === "string" || Array.isArray(m.content))).slice(-24);
+  const okImg = (u) => typeof u === "string" && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(u) && u.length < 3_000_000;
+  const imageIndexes = messages.map((m, i) => Array.isArray(m.images) && m.images.length ? i : -1).filter((i) => i >= 0);
+  const keepImages = new Set(imageIndexes.slice(-2));
+  let hasImage = false;
   messages = messages.map((m, i) => {
-    const text = m.content.slice(0, 12000);
-    if (m.role === "user" && keep.has(i)) {
-      const imgs = m.images.filter(okImg).slice(0, 3);
-      if (imgs.length) {
-        hasImg = true;
-        return { role: "user", content: [{ type: "text", text }, ...imgs.map((u) => ({ type: "image_url", image_url: { url: u } }))] };
+    const content = typeof m.content === "string" ? m.content.slice(0, 16000) : "";
+    if (m.role === "user" && keepImages.has(i)) {
+      const images = m.images.filter(okImg).slice(0, 3);
+      if (images.length) {
+        hasImage = true;
+        return { role: "user", content: [{ type: "text", text: content }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))] };
       }
     }
-    return { role: m.role, content: text };
+    return { role: m.role, content };
   });
-
-  if (!messages.length || messages[0].role !== "user") {
-    return res.status(400).json({ error: "Bad request" });
+  if (!messages.length || messages[0].role !== "user" || messages.some((m) => typeof m.content === "string" && m.content.length > 16000)) {
+    return res.status(400).json({ error: "Please send a valid conversation." });
   }
-
-  let mem = Array.isArray(body.memory) ? body.memory : [];
-  mem = mem.filter((x) => typeof x === "string").slice(0, 40).map((x) => x.slice(0, 200));
-  const system =
-    BASE +
-    (mem.length
-      ? "\n\nThings you know about the user (use them naturally when relevant, do not list them back unprompted):\n- " + mem.join("\n- ")
-      : "");
-
+  const mode = Object.hasOwn(MODE_GUIDANCE, body.mode) ? body.mode : "general";
+  const selected = chooseModel(typeof body.model === "string" ? body.model : "auto", mode, hasImage);
+  if (!selected) return res.status(503).json({ error: "No AI provider is configured. Add GROQ_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in your Vercel environment variables." });
+  const memory = Array.isArray(body.memory) ? body.memory.filter((item) => typeof item === "string").slice(0, 30).map((item) => item.slice(0, 200)) : [];
+  const system = BASE + (MODE_GUIDANCE[mode] ? "\n\n" + MODE_GUIDANCE[mode] : "") + (memory.length ? "\n\nUser preferences and context, use only when relevant:\n- " + memory.join("\n- ") : "");
+  const providers = {
+    groq: () => callOpenAICompatible({ key: process.env.GROQ_API_KEY, base: "https://api.groq.com/openai/v1", model: selected.model, messages, system, hasImage }),
+    openai: () => callOpenAICompatible({ key: process.env.OPENAI_API_KEY, base: "https://api.openai.com/v1", model: selected.model, messages, system, hasImage }),
+    anthropic: () => callAnthropic({ key: process.env.ANTHROPIC_API_KEY, model: selected.model, messages, system })
+  };
+  if (!process.env[selected.provider === "groq" ? "GROQ_API_KEY" : selected.provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]) {
+    return res.status(503).json({ error: selected.label + " is not configured. Add its API key in Vercel environment variables." });
+  }
   try {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: "Bearer " + process.env.GROQ_API_KEY,
-      },
-      body: JSON.stringify({
-        model: hasImg ? process.env.VISION_MODEL || "qwen/qwen3.8-27b" : process.env.MODEL || "openai/gpt-oss-120b",
-        max_tokens: 4000,
-        messages: [{ role: "system", content: system }, ...messages],
-      }),
-    });
-    const data = await r.json();
-    if (!r.ok) return res.status(500).json({ error: data?.error?.message || "Model error" });
-    const reply = data?.choices?.[0]?.message?.content || "";
-    return res.status(200).json({ reply });
-  } catch (e) {
-    return res.status(500).json({ error: "Server error" });
+    const reply = await providers[selected.provider]();
+    return res.status(200).json({ reply, provider: selected.provider, model: selected.model, label: selected.label, mode });
+  } catch (error) {
+    if (body.model === "auto") {
+      const fallbackOrder = ["groq", "openai", "anthropic"].filter((provider) => provider !== selected.provider && process.env[provider === "groq" ? "GROQ_API_KEY" : provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]);
+      for (const provider of fallbackOrder) {
+        try {
+          const fallback = MODELS[provider === "anthropic" ? "claude" : provider === "openai" ? "openai" : "groq-smart"];
+          const reply = provider === "groq"
+            ? await callOpenAICompatible({ key: process.env.GROQ_API_KEY, base: "https://api.groq.com/openai/v1", model: fallback.model, messages, system, hasImage })
+            : provider === "openai"
+              ? await callOpenAICompatible({ key: process.env.OPENAI_API_KEY, base: "https://api.openai.com/v1", model: fallback.model, messages, system, hasImage })
+              : await callAnthropic({ key: process.env.ANTHROPIC_API_KEY, model: fallback.model, messages, system });
+          return res.status(200).json({ reply, provider, model: fallback.model, label: fallback.label + " · fallback", mode });
+        } catch (_) { /* Try the next configured provider. */ }
+      }
+    }
+    return res.status(502).json({ error: error.message || "The AI provider is temporarily unavailable.", provider: selected.provider });
   }
 }

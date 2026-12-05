@@ -1,73 +1,53 @@
 # Sutton AI
 
-Sutton AI is an independent AI assistant project with a browser-based chat interface and serverless API routes for text conversations and image generation.
+Sutton AI is an independent AI workspace created by Josiah Sutton. The project currently includes a browser chat interface, a multi-provider serverless chat API, image generation, and a focused development workspace.
 
-## Features
+## Current capabilities
 
-- Responsive chat interface with a sidebar for conversations.
-- Text conversations powered by the Groq API.
-- Image-aware chat support for user-provided images.
-- Image generation through Cloudflare Workers AI using FLUX.1 schnell.
-- Optional user memory context passed with chat requests.
-- Request validation and basic error handling in the API routes.
+- Chat interface with conversation history, optional browser-local memory, incognito mode, image attachments, voice input, and image generation.
+- Manual selection between configured Groq, OpenAI, and Anthropic models, plus automatic routing and provider fallback.
+- General, Development, Writing, and Research response modes.
+- Provider/model attribution on assistant responses.
+- Development workspace at `/studio.html` for editing a local scratch file, asking for code reviews or revisions, and downloading the result.
+- Image generation through Cloudflare Workers AI.
 
-## Project structure
+## Provider configuration
 
-```text
-.
-├── api/
-│   ├── chat.js    # Chat and image-understanding endpoint
-│   └── image.js   # Image-generation endpoint
-├── index.html     # Browser interface
-└── package.json   # Enables ES module syntax
-```
+Set secrets in the Vercel project environment. Never place API keys in browser code or commit them to Git.
 
-## API configuration
+| Variable | Required | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | At least one provider key | Groq chat and vision |
+| `OPENAI_API_KEY` | Optional | OpenAI models |
+| `ANTHROPIC_API_KEY` | Optional | Claude models |
+| `MODEL` | Optional | Groq default text model |
+| `GROQ_FAST_MODEL` | Optional | Groq fast model |
+| `OPENAI_MODEL` | Optional | OpenAI model override |
+| `ANTHROPIC_MODEL` | Optional | Claude model override |
+| `VISION_MODEL` | Optional | Groq vision model |
+| `CLOUDFLARE_ACCOUNT_ID` | Image generation | Cloudflare account |
+| `CLOUDFLARE_API_TOKEN` | Image generation | Cloudflare AI token |
 
-The API routes read credentials and model settings from environment variables. Add these in your deployment platform's environment settings. Do not commit API keys or other secrets to this repository.
+The defaults are configured in `api/chat.js`. Check model availability and billing in each provider dashboard before enabling a provider. Sutton AI does not pool subscriptions or provide access to paid provider models without the corresponding API credentials.
 
-### Chat endpoint
+## Development workspace limitations
 
-`api/chat.js` sends chat requests to Groq.
+The current Development workspace sends the selected file and task to the configured AI model and lets the user download a revised result. It does not execute arbitrary code, access a local project directory, create Git commits, or change GitHub repositories. Those capabilities require a separate isolated execution service and explicit repository permissions. Do not treat model-generated code as tested until it has been run in a controlled environment.
 
-Required:
-- `GROQ_API_KEY`
+## Security and deployment
 
-Optional:
-- `MODEL`: text model name. Defaults to `openai/gpt-oss-120b`.
-- `VISION_MODEL`: model used when supported image attachments are included. Defaults to `qwen/qwen3.8-27b`.
-
-The route accepts POST requests containing a `messages` array. It keeps a limited recent conversation history, filters message roles, and only forwards supported image data URLs within its size limits.
-
-### Image-generation endpoint
-
-`api/image.js` sends prompts to Cloudflare Workers AI using `@cf/black-forest-labs/flux-1-schnell`.
-
-Required:
-- `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_API_TOKEN`
-
-The route accepts POST requests with a non-empty `prompt` and returns the generated image as a data URL.
+- Store provider credentials only in Vercel environment variables.
+- Do not commit secrets.
+- The API validates request methods, message roles, payload sizes, and image data URL formats.
+- Provider fallback is enabled only for Auto mode. Manually selected providers return their own errors rather than silently switching.
+- Production-grade rate limiting, authenticated accounts, durable server-side memory, sandboxed code execution, and live web research are not implemented yet.
+- The existing browser-local chat history and memory are stored in the user's browser, not synced across devices.
 
 ## Local development
 
-The repository uses ES modules. The API handlers are written in the Vercel serverless-function format, so run the project in a compatible environment with the required environment variables configured.
+The project uses ES modules and Vercel serverless API routes. Use the Vercel CLI with the environment variables configured locally.
 
-For local testing with Vercel CLI:
-
-1. Install the Vercel CLI.
-2. Configure the environment variables listed above in your local environment or Vercel project settings.
-3. Run `vercel dev` from the repository root.
-
-The browser interface is in `index.html`.
-
-## Security notes
-
-- Keep all API credentials in environment variables.
-- Never expose provider tokens in browser-side code.
-- Rotate a key immediately if it is accidentally committed.
-- Review provider usage limits and billing settings in the provider dashboards.
-
-## Current scope
-
-This repository contains the chat interface and the two API routes described above. Deployment configuration and provider credentials are managed outside the repository.
+```bash
+npm install
+npx vercel dev
+```
