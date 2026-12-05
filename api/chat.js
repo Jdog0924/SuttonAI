@@ -58,7 +58,7 @@ async function callProvider(provider, messages, system) {
     ? {key:process.env.OPENAI_API_KEY,url:"https://api.openai.com/v1/chat/completions",model:process.env.OPENAI_MODEL || "gpt-5.1"}
     : {key:process.env.GROQ_API_KEY,url:"https://api.groq.com/openai/v1/chat/completions",model:process.env.MODEL || "openai/gpt-oss-120b"};
   if (!config.key) throw new Error(provider==="openai" ? "OpenAI is not configured. Add OPENAI_API_KEY in Vercel." : "Groq is not configured. Add GROQ_API_KEY in Vercel.");
-  const response=await fetch(config.url,{method:"POST",signal:timeout,headers:{"content-type":"application/json",authorization:"Bearer "+config.key},body:JSON.stringify({model:config.model,max_tokens:8192,messages:[{role:"system",content:system},...messages.map(m=>({role:m.role,content:openAIContent(m)}))]})});
+  const response=await fetch(config.url,{method:"POST",signal:timeout,headers:{"content-type":"application/json",authorization:"Bearer "+config.key},body:JSON.stringify({model:config.model,...(provider==="openai"?{max_completion_tokens:8192}:{max_tokens:8192}),messages:[{role:"system",content:system},...messages.map(m=>({role:m.role,content:openAIContent(m)}))]})});
   const data=await response.json();
   if(!response.ok) throw new Error(data?.error?.message || provider+" request failed");
   return data?.choices?.[0]?.message?.content || "";
