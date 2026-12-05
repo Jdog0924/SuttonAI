@@ -6,7 +6,8 @@ Sutton AI is an independent AI workspace created by Josiah Sutton. The project c
 
 - Chat interface with conversation history, optional browser-local memory, incognito mode, image attachments, voice input, and image generation.
 - Manual selection between configured Groq, OpenAI, and Anthropic models, plus automatic routing and provider fallback.
-- General, Development, Writing, and Research response modes.\n- Live web research through Tavily, with source links shown beneath the research response.
+- General, Development, Writing, and Research response modes.
+- Live web research through Tavily, with source links shown beneath the research response.
 - Provider/model attribution on assistant responses.
 - Development workspace at `/studio.html` for editing a local scratch file, asking for code reviews or revisions, and downloading the result.
 - Image generation through Cloudflare Workers AI.
@@ -19,7 +20,8 @@ Set secrets in the Vercel project environment. Never place API keys in browser c
 |---|---|---|
 | `GROQ_API_KEY` | At least one provider key | Groq chat and vision |
 | `OPENAI_API_KEY` | Optional | OpenAI models |
-| `ANTHROPIC_API_KEY` | Optional | Claude models |\n| `TAVILY_API_KEY` | Research mode | Live web search and source snippets |
+| `ANTHROPIC_API_KEY` | Optional | Claude models |
+| `TAVILY_API_KEY` | Research mode | Live web search and source snippets |
 | `MODEL` | Optional | Groq default text model |
 | `GROQ_FAST_MODEL` | Optional | Groq fast model |
 | `OPENAI_MODEL` | Optional | OpenAI model override |
