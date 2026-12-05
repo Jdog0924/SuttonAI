@@ -97,7 +97,8 @@ export default async function handler(req, res) {
   const mode = Object.hasOwn(MODE_GUIDANCE, body.mode) ? body.mode : "general";
   const selected = chooseModel(typeof body.model === "string" ? body.model : "auto", mode, hasImage);
   if (!selected) return res.status(503).json({ error: "No AI provider is configured. Add GROQ_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in your Vercel environment variables." });
-  const system = BASE + (MODE_GUIDANCE[mode] ? "\n\n" + MODE_GUIDANCE[mode] : "");
+  const memory = Array.isArray(body.memory) ? body.memory.filter((item) => typeof item === "string").slice(0, 30).map((item) => item.slice(0, 200)) : [];
+  const system = BASE + (MODE_GUIDANCE[mode] ? "\n\n" + MODE_GUIDANCE[mode] : "") + (memory.length ? "\n\nUser preferences and context, use only when relevant:\n- " + memory.join("\n- ") : "");
   const providers = {
     groq: () => callOpenAICompatible({ key: process.env.GROQ_API_KEY, base: "https://api.groq.com/openai/v1", model: selected.model, messages, system, hasImage }),
     openai: () => callOpenAICompatible({ key: process.env.OPENAI_API_KEY, base: "https://api.openai.com/v1", model: selected.model, messages, system, hasImage }),
