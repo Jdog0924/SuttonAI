@@ -66,7 +66,9 @@ async function callProvider(provider, messages, system) {
 export default async function handler(req,res) {
   if(req.method!=="POST") return res.status(405).json({error:"POST only"});
   const messages=cleanMessages(req.body?.messages);
-  if(!messages.length || messages[0].role!=="user") return res.status(400).json({error:"Send a message to get started."});
+  const firstUser=messages.findIndex(message=>message.role==="user");
+  if(firstUser<0) return res.status(400).json({error:"Send a message to get started."});
+  messages.splice(0,firstUser);
   const mode=["chat","code","research"].includes(req.body?.mode)?req.body.mode:"chat";
   const requested=["auto","claude","groq","openai"].includes(req.body?.provider)?req.body.provider:"auto";
   const provider=requested==="auto" ? (mode==="code" && process.env.ANTHROPIC_API_KEY ? "claude" : "groq") : requested;
