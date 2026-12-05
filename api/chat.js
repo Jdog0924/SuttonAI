@@ -111,6 +111,20 @@ export default async function handler(req, res) {
     const reply = await providers[selected.provider]();
     return res.status(200).json({ reply, provider: selected.provider, model: selected.model, label: selected.label, mode });
   } catch (error) {
+    if (body.model === "auto") {
+      const fallbackOrder = ["groq", "openai", "anthropic"].filter((provider) => provider !== selected.provider && process.env[provider === "groq" ? "GROQ_API_KEY" : provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]);
+      for (const provider of fallbackOrder) {
+        try {
+          const fallback = MODELS[provider === "anthropic" ? "claude" : provider === "openai" ? "openai" : "groq-smart"];
+          const reply = provider === "groq"
+            ? await callOpenAICompatible({ key: process.env.GROQ_API_KEY, base: "https://api.groq.com/openai/v1", model: fallback.model, messages, system, hasImage })
+            : provider === "openai"
+              ? await callOpenAICompatible({ key: process.env.OPENAI_API_KEY, base: "https://api.openai.com/v1", model: fallback.model, messages, system, hasImage })
+              : await callAnthropic({ key: process.env.ANTHROPIC_API_KEY, model: fallback.model, messages, system });
+          return res.status(200).json({ reply, provider, model: fallback.model, label: fallback.label + " · fallback", mode });
+        } catch (_) { /* Try the next configured provider. */ }
+      }
+    }
     return res.status(502).json({ error: error.message || "The AI provider is temporarily unavailable.", provider: selected.provider });
   }
 }
