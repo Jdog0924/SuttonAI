@@ -110,6 +110,10 @@ body.incog #incbar{display:block}
 body.incog #side{background:#120d1f}
 #incb{gap:8px}
 body.incog #incb{background:#2b1e44;color:#e5dcff}
+
+/* Sutton AI workspace controls */
+.modelbar{max-width:760px;margin:0 auto 9px;display:flex;align-items:center;gap:8px;padding:0 4px}.modelbar select{appearance:none;background:#242a27;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 28px 7px 10px;font:12px inherit;outline:none;max-width:190px}.modelbar select:focus{border-color:#6b9b7a}.modelbar label{font-size:11px;color:var(--mut)}.modelbar .hint{margin-left:auto;font-size:11px;color:var(--mut)}.provider-tag{display:inline-block;color:#9bb9a2;font-size:11px;margin:4px 8px 0 0}.msg-actions{display:flex;align-items:center;gap:12px;margin-top:5px}.msg-actions .cp{margin:0}.msg-actions button{font-size:11px;color:var(--mut);padding:3px 0}.msg-actions button:hover{color:var(--text)}
+@media(max-width:560px){.modelbar{gap:6px}.modelbar select{max-width:48%;flex:1}.modelbar .hint{display:none}}
 </style>
 </head>
 <body>
@@ -127,6 +131,7 @@ body.incog #incb{background:#2b1e44;color:#e5dcff}
   <div id="chat"><div class="wrap" id="log"></div></div>
   <div id="bar">
     <div id="prev"></div>
+    <div class="modelbar"><label for="model">MODEL</label><select id="model" aria-label="Choose AI model"><option value="auto">Auto</option><option value="groq-fast">Groq · Fast</option><option value="groq-smart">Groq · Reasoning</option><option value="openai">OpenAI · GPT-4.1</option><option value="claude">Claude · Sonnet</option></select><label for="mode">MODE</label><select id="mode" aria-label="Choose assistant mode"><option value="general">General</option><option value="code">Development</option><option value="writing">Writing</option><option value="research">Research</option></select><span class="hint">Switch models anytime</span></div>
     <div id="box"><button id="attach" title="Add photos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" accept="image/*" multiple hidden><textarea id="in" rows="1" placeholder="Message Sutton AI"></textarea><button id="mic" title="Voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button id="send" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     <div id="note">Sutton AI can make mistakes. Double check important info.</div>
   </div>
@@ -141,6 +146,9 @@ body.incog #incb{background:#2b1e44;color:#e5dcff}
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),log=$("log"),inp=$("in"),send=$("send"),chat=$("chat");
+const modelSelect=$("model"),modeSelect=$("mode");
+modelSelect.value=localStorage.getItem("sutton_model")||"auto";modeSelect.value=localStorage.getItem("sutton_mode")||"general";
+modelSelect.onchange=()=>localStorage.setItem("sutton_model",modelSelect.value);modeSelect.onchange=()=>localStorage.setItem("sutton_mode",modeSelect.value);
 const CARDS=[["Explain something","Break down a tricky topic simply","Explain how compound interest works in simple terms"],["Write for me","Draft an email, essay, or post","Help me write a professional email asking for a meeting"],["Plan it out","Build a schedule or step-by-step plan","Help me plan a productive weekly schedule"],["Fix my code","Debug or write a script","Write a Python script that renames all files in a folder"],["Make an image","Describe it and I will draw it","Create an image of a glowing futuristic city at sunset"],["Brainstorm ideas","Get creative project or business ideas","Give me 10 creative side project ideas"]];
 let incog=false;
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
@@ -183,7 +191,7 @@ function addCopy(c,text){
 function render(){
   log.innerHTML="";
   if(!cur||!cur.msgs.length)hero();
-  else cur.msgs.forEach(m=>{const r=add(m.role,m.role==="user"?esc(m.content):md(m.content));if(m.thumbs)r.c.insertBefore(imgStrip(m.thumbs),r.b);if(m.role==="assistant"){if(m.genImg){const bx=document.createElement("div");bx.className="gen";showImg(bx,m);r.c.appendChild(bx)}addCopy(r.c,m.content)}});
+  else cur.msgs.forEach(m=>{const r=add(m.role,m.role==="user"?esc(m.content):md(m.content));if(m.thumbs)r.c.insertBefore(imgStrip(m.thumbs),r.b);if(m.role==="assistant"){if(m.genImg){const bx=document.createElement("div");bx.className="gen";showImg(bx,m);r.c.appendChild(bx)}addCopy(r.c,m.content);if(m.providerLabel){const tag=document.createElement("div");tag.className="provider-tag";tag.textContent=m.providerLabel;r.c.appendChild(tag)}}});
   renderList();$("title").textContent=cur?cur.title:(incog?"Incognito":"Sutton AI");
 }
 function learn(t){
@@ -247,16 +255,17 @@ async function go(){
   const keep=new Set(cur.msgs.map((x,i)=>x.full?i:-1).filter(i=>i>=0).slice(-2));
   const payload=cur.msgs.map((x,i)=>keep.has(i)?{role:x.role,content:x.content,images:x.full}:{role:x.role,content:x.content+(x.thumbs?" [a photo was attached here]":"")+(x.genImg?" [an image was generated here]":"")});
   try{
-    const res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:payload,memory:incog?[]:mem})});
+    const res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:payload,memory:incog?[]:mem,model:modelSelect.value,mode:modeSelect.value})});
     const d=await res.json();
     if(!res.ok)throw new Error(d.error||"Something went wrong");
     let [reply,ip]=splitImg(learn(d.reply));
     if(!reply)reply=ip?"Sure, creating that now!":"Sorry, I could not answer that. Try rephrasing.";
-    const am={role:"assistant",content:reply};cur.msgs.push(am);
+    const am={role:"assistant",content:reply,providerLabel:d.label||"Sutton AI"};cur.msgs.push(am);
     await reveal(r.b,reply);
     let box=null;
     if(ip){box=document.createElement("div");box.className="gen";box.innerHTML='<div class="ph">Creating your image...</div>';r.c.appendChild(box)}
     addCopy(r.c,reply);
+    const providerTag=document.createElement("div");providerTag.className="provider-tag";providerTag.textContent=d.label||"Sutton AI";r.c.appendChild(providerTag);
     if(ip)await fillImg(box,ip,am);
   }catch(e){r.b.textContent="Error: "+e.message;cur.msgs.pop();inp.value=text;pending=imgs;renderPrev()}
   save();busy=false;renderPrev();renderList();
