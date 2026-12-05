@@ -17,11 +17,11 @@ const MODELS = {
 
 function chooseModel(requested, mode, hasImage) {
   const wanted = MODELS[requested] || MODELS.auto;
-  if (wanted.provider !== "auto") return wanted;
+  if (wanted.provider !== "auto") {\n    if (hasImage && wanted.provider === "groq") return { ...wanted, model: process.env.VISION_MODEL || "qwen/qwen3.8-27b" };\n    return wanted;\n  }
   if (mode === "code" && process.env.ANTHROPIC_API_KEY) return MODELS.claude;
   if (hasImage && process.env.OPENAI_API_KEY) return MODELS.openai;
   if (process.env.OPENAI_API_KEY && mode === "research") return MODELS.openai;
-  if (process.env.GROQ_API_KEY) return MODELS["groq-smart"];
+  if (process.env.GROQ_API_KEY) return hasImage ? { provider: "groq", model: process.env.VISION_MODEL || "qwen/qwen3.8-27b", label: "Groq · Vision" } : MODELS["groq-smart"];
   if (process.env.OPENAI_API_KEY) return MODELS.openai;
   if (process.env.ANTHROPIC_API_KEY) return MODELS.claude;
   return null;
