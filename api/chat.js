@@ -17,7 +17,10 @@ const MODELS = {
 
 function chooseModel(requested, mode, hasImage) {
   const wanted = MODELS[requested] || MODELS.auto;
-  if (wanted.provider !== "auto") {\n    if (hasImage && wanted.provider === "groq") return { ...wanted, model: process.env.VISION_MODEL || "qwen/qwen3.8-27b" };\n    return wanted;\n  }
+  if (wanted.provider !== "auto") {
+    if (hasImage && wanted.provider === "groq") return { ...wanted, model: process.env.VISION_MODEL || "qwen/qwen3.8-27b" };
+    return wanted;
+  }
   if (mode === "code" && process.env.ANTHROPIC_API_KEY) return MODELS.claude;
   if (hasImage && process.env.OPENAI_API_KEY) return MODELS.openai;
   if (process.env.OPENAI_API_KEY && mode === "research") return MODELS.openai;
