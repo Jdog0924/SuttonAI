@@ -187,9 +187,14 @@ function add(role,html){
   return {b,c};
 }
 function addCopy(c,text){
-  const k=document.createElement("button");k.className="cp";k.textContent="Copy";
-  k.onclick=()=>{try{navigator.clipboard.writeText(text);k.textContent="Copied"}catch(e){}setTimeout(()=>k.textContent="Copy",1500)};
-  c.appendChild(k);
+  const bar=document.createElement("div");bar.className="msg-actions";
+  const copy=document.createElement("button");copy.textContent="Copy";
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy",1400)}catch(e){toast("Clipboard unavailable")}};
+  const edit=document.createElement("button");edit.textContent="Edit prompt";
+  edit.onclick=()=>{if(!cur)return;const idx=cur.msgs.findIndex(m=>m.role==="assistant"&&m.content===text);if(idx<0)return;let userIdx=idx-1;while(userIdx>=0&&cur.msgs[userIdx].role!=="user")userIdx--;if(userIdx<0)return;const prompt=cur.msgs[userIdx].content;cur.msgs=cur.msgs.slice(0,userIdx);inp.value=prompt;inp.dispatchEvent(new Event("input"));save();render();inp.focus()};
+  const share=document.createElement("button");share.textContent="Share";
+  share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Sutton AI response",text});else{await navigator.clipboard.writeText(text);share.textContent="Copied";setTimeout(()=>share.textContent="Share",1400)}}catch(e){}};
+  bar.append(copy,edit,share);c.appendChild(bar);
 }
 function render(){
   log.innerHTML="";
