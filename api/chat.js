@@ -77,14 +77,17 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   const body = req.body || {};
   if (JSON.stringify(body).length > 12_000_000) return res.status(413).json({ error: "Request is too large." });
-  let messages = Array.isArray(body.messages) ? body.messages : [];
-  messages = messages.filter((m) => m && (m.role === "user" || m.role === "assistant") && (typeof m.content === "string" || Array.isArray(m.content))).slice(-24);
+  const incomingMessages = Array.isArray(body.messages) ? body.messages : [];
+  if (incomingMessages.some((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.length > 16000)) {
+    return res.status(400).json({ error: "A message is too long. Please keep each message under 16,000 characters." });
+  }
+  let messages = incomingMessages.filter((m) => m && (m.role === "user" || m.role === "assistant") && (typeof m.content === "string" || Array.isArray(m.content))).slice(-24);
   const okImg = (u) => typeof u === "string" && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(u) && u.length < 3_000_000;
   const imageIndexes = messages.map((m, i) => Array.isArray(m.images) && m.images.length ? i : -1).filter((i) => i >= 0);
   const keepImages = new Set(imageIndexes.slice(-2));
   let hasImage = false;
   messages = messages.map((m, i) => {
-    const content = typeof m.content === "string" ? m.content.slice(0, 16000) : "";
+    const content = typeof m.content === "string" ? m.content : "";
     if (m.role === "user" && keepImages.has(i)) {
       const images = m.images.filter(okImg).slice(0, 3);
       if (images.length) {
@@ -94,7 +97,7 @@ export default async function handler(req, res) {
     }
     return { role: m.role, content };
   });
-  if (!messages.length || messages[0].role !== "user" || messages.some((m) => typeof m.content === "string" && m.content.length > 16000)) {
+  if (!messages.length || messages[0].role !== "user") {
     return res.status(400).json({ error: "Please send a valid conversation." });
   }
   const mode = Object.hasOwn(MODE_GUIDANCE, body.mode) ? body.mode : "general";
