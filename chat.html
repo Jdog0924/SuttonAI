@@ -289,7 +289,7 @@ async function addFiles(files){
       catch(e){toast("Could not read that image")}
       continue;
     }
-    const supported=/\\.(txt|md|csv|json|js|jsx|ts|tsx|py|html|css|xml|yaml|yml|log|sql|sh|java|c|cpp|go|rs)$/i.test(f.name)||f.type.startsWith("text/")||f.type==="application/json";
+    const supported=/\.(txt|md|csv|json|js|jsx|ts|tsx|py|html|css|xml|yaml|yml|log|sql|sh|java|c|cpp|go|rs)$/i.test(f.name)||f.type.startsWith("text/")||f.type==="application/json";
     if(!supported){rejected=true;continue}
     if(f.size>200000){toast(f.name+" is too large. Text files must be under 200 KB.");continue}
     if(pending.filter(x=>x.type==="text").length>=5){toast("Up to 5 text files per message");break}
@@ -311,15 +311,15 @@ function renderPrev(){
 async function go(){
   const text=inp.value.trim();if((!text&&!pending.length)||busy)return;
   if(listening){rec.onresult=null;try{rec.abort()}catch(e){}}
-  const textFileContext=pending.filter(x=>x.type==="text").map(x=>"FILE: "+x.name+"\\n"+x.content).join("\\n\\n");
-  if(text.length+textFileContext.length>15000){toast("The prompt and attached files exceed the context limit. Attach fewer or smaller files.");return}
+  const textFileContext=pending.filter(x=>x.type==="text").map(x=>"FILE: "+x.name+"\n"+x.content).join("\n\n");
+  if(text.length+textFileContext.length>14000){toast("The prompt and attached files exceed the context limit. Attach fewer or smaller files.");return}
   const imgs=pending;pending=[];renderPrev();
   if(!cur){cur={id:String(Date.now()),title:(text||"Photo chat").slice(0,40),msgs:[]};if(!incog)chats.unshift(cur)}
   if(!cur.msgs.length)log.innerHTML="";
   busy=true;send.disabled=true;inp.value="";inp.style.height="auto";
   const imageFiles=imgs.filter(i=>i.type==="image"),textFiles=imgs.filter(i=>i.type==="text");
   const m={role:"user",content:text||(imageFiles.length?"Take a look at the attached image.":"Please analyze the attached files.")};
-  if(textFiles.length)m.modelContent=m.content+"\\n\\nAttached text and source files:\\n"+textFiles.map(x=>"FILE: "+x.name+"\\n"+x.content).join("\\n\\n");
+  if(textFiles.length)m.modelContent=m.content+"\n\nAttached text and source files:\n"+textFiles.map(x=>"FILE: "+x.name+"\n"+x.content).join("\n\n");
   if(imageFiles.length){m.thumbs=imageFiles.map(i=>i.thumb);m.full=imageFiles.map(i=>i.full)}
   if(imgs.length)m.attachments=imgs.map(i=>({name:i.name,type:i.type,size:i.size}));
   cur.msgs.push(m);
