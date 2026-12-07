@@ -7,11 +7,11 @@ const MODE_GUIDANCE = {
 };
 const MODELS = {
  auto:{provider:"auto",model:"auto",label:"Auto · best available"},
- "groq-fast":{provider:"groq",model:process.env.GROQ_FAST_MODEL||"openai/gpt-oss-20b",label:"Groq · Fast",images:false},
- "groq-smart":{provider:"groq",model:process.env.MODEL||"openai/gpt-oss-120b",label:"Groq · Reasoning",images:false},
+ "groq-fast":{provider:"groq",model:process.env.GROQ_FAST_MODEL||"openai/gpt-oss-20b",label:"Groq · Fast",images:true},
+ "groq-smart":{provider:"groq",model:process.env.MODEL||"openai/gpt-oss-120b",label:"Groq · Reasoning",images:true},
  openai:{provider:"openai",model:process.env.OPENAI_MODEL||"gpt-4.1",label:"OpenAI · GPT-4.1",images:true},
- nvidia:{provider:"nvidia",model:process.env.NVIDIA_MODEL||"meta/llama-3.3-70b-instruct",label:"NVIDIA · NIM",images:false},
- cloudflare:{provider:"cloudflare",model:process.env.CLOUDFLARE_MODEL||"@cf/meta/llama-3.3-70b-instruct-fp8-fast",label:"Cloudflare · Workers AI",images:false},
+ nvidia:{provider:"nvidia",model:process.env.NVIDIA_MODEL||"meta/llama-3.1-70b-instruct",label:"NVIDIA · NIM",images:false},
+ cloudflare:{provider:"cloudflare",model:process.env.CLOUDFLARE_MODEL||"@cf/meta/llama-3.1-8b-instruct",label:"Cloudflare · Workers AI",images:false},
  openrouter:{provider:"openrouter",model:process.env.OPENROUTER_MODEL||"openai/gpt-4.1",label:"OpenRouter · GPT-4.1",images:true},
  gemini:{provider:"gemini",model:process.env.GEMINI_MODEL||"gemini-2.5-flash",label:"Google · Gemini 2.5 Flash",images:true},
  claude:{provider:"anthropic",model:process.env.ANTHROPIC_MODEL||"claude-sonnet-4-5-20250929",label:"Anthropic · Claude Sonnet",images:true}
@@ -64,9 +64,9 @@ async function callGemini({key,model,messages,system}){
  if(!reply.trim())throw new Error("Gemini returned an empty response."); return reply;
 }
 function modelFor(p){return MODELS[p==="groq"?"groq-smart":p==="anthropic"?"claude":p];}
-async function runProvider(c,messages,system){
+async function runProvider(c,messages,system,hasImage=false){
  const p=c.provider;
- if(p==="groq")return callCompatible({key:process.env.GROQ_API_KEY,base:"https://api.groq.com/openai/v1",model:c.model,messages,system});
+ if(p==="groq")return callCompatible({key:process.env.GROQ_API_KEY,base:"https://api.groq.com/openai/v1",model:hasImage?(process.env.VISION_MODEL||"qwen/qwen3.8-27b"):c.model,messages,system});
  if(p==="openai")return callCompatible({key:process.env.OPENAI_API_KEY,base:"https://api.openai.com/v1",model:c.model,messages,system});
  if(p==="nvidia")return callCompatible({key:process.env.NVIDIA_API_KEY,base:"https://integrate.api.nvidia.com/v1",model:c.model,messages,system});
  if(p==="cloudflare")return callCompatible({key:process.env.CLOUDFLARE_API_TOKEN,base:"https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID)+"/ai/v1",model:c.model,messages,system});
@@ -100,7 +100,7 @@ export default async function handler(req,res){
  if(selected.provider!=="auto"){
   if(!PROVIDER_KEYS[selected.provider]())return res.status(503).json({error:selected.label+" is not configured. Add its API credentials in Vercel environment variables."});
   if(hasImage&&selected.images===false)return res.status(400).json({error:selected.label+" does not support image input. Choose an image-capable model or Auto."});
-  try{const reply=await runProvider(selected,messages,system);return res.status(200).json({reply,provider:selected.provider,model:selected.model,label:selected.label,mode});}
+  try{const reply=await runProvider(selected,messages,system,hasImage);return res.status(200).json({reply,provider:selected.provider,model:selected.model,label:selected.label,mode});}
   catch(error){return res.status(502).json({error:error.message||"The selected AI provider is temporarily unavailable.",provider:selected.provider});}
  }
  const priority=mode==="code"?["anthropic","openai","nvidia","openrouter","groq","gemini","cloudflare"]:mode==="research"?["openai","gemini","openrouter","nvidia","groq","anthropic","cloudflare"]:["groq","openai","gemini","openrouter","nvidia","cloudflare","anthropic"];
@@ -108,6 +108,6 @@ export default async function handler(req,res){
  const usable=configured.filter(c=>!hasImage||c.images!==false);
  if(!usable.length)return res.status(503).json({error:hasImage?"No configured image-capable provider is available. Configure OpenAI, OpenRouter, Gemini, or Anthropic.":"No AI provider is configured. Add at least one provider API key in Vercel."});
  let lastError;
- for(const c of usable){try{const reply=await runProvider(c,messages,system);return res.status(200).json({reply,provider:c.provider,model:c.model,label:c.label+(c.provider===usable[0].provider?"":" · fallback"),mode});}catch(error){lastError=error;}}
+ for(const c of usable){try{const reply=await runProvider(c,messages,system,hasImage);return res.status(200).json({reply,provider:c.provider,model:c.model,label:c.label+(c.provider===usable[0].provider?"":" · fallback"),mode});}catch(error){lastError=error;}}
  return res.status(502).json({error:lastError?.message||"All configured AI providers are temporarily unavailable."});
 }
