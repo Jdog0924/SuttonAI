@@ -24,7 +24,7 @@ This is the portfolio-level source of truth for product direction, current imple
 
 | Project | Repository | Current maturity | Current verified position |
 |---|---|---|---|
-| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Flagship web AI platform. Multi-provider chat adapters, model selection, provider status checks, Auto fallback, mocked adapter tests, and a validation workflow are in draft PR #6. New provider credentials and production calls are not yet configured or verified. Groq was previously reported working; earlier OpenAI and Anthropic missing-key errors remain to be checked after deployment. |
+| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Flagship web AI platform. Multi-provider chat adapters, model selection, provider status checks, Auto fallback, mocked adapter tests, and a validation workflow were merged into main in PR #6. The provider-checks GitHub Actions workflow completed successfully for merge commit daf4d7e on December 7, 2026. Live provider calls and Vercel credential configuration remain unverified. |
 | Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Existing 3D game and gameplay systems. PR #1 remains open and is not mergeable against current main. Reconcile before merging or duplicating. |
 | Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, buy/sell, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer are documented as implemented. |
 | Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Original game remains in index.html. Latest uploaded source, Krillion (3).html, was compared with the repository and found identical after line-ending normalization. |
@@ -48,12 +48,12 @@ A major long-term differentiator: a dedicated coding workspace with repository u
 
 ### Current work and next priorities
 - Existing main-branch commits added a safe provider-configuration status endpoint and UI handling for unavailable models.
-- Draft PR #6 adds server-side adapters for NVIDIA NIM, Cloudflare Workers AI, OpenRouter, and Google Gemini, while preserving Groq, OpenAI, and Anthropic.
-- The model menu now reflects provider configuration. Auto mode uses mode-aware routing and tries other configured providers after failures; manually selected providers do not silently switch.
+- PR #6 merged the server-side adapters for NVIDIA NIM, Cloudflare Workers AI, OpenRouter, and Google Gemini, while preserving Groq, OpenAI, and Anthropic.
+- The model menu reflects provider configuration. Auto mode uses mode-aware routing and tries other configured providers after failures; manually selected providers do not silently switch.
 - Image input remains supported for Groq vision, OpenAI, OpenRouter, Gemini, and Anthropic. Cloudflare Workers AI image generation remains on the existing image endpoint.
-- Added mocked provider adapter tests and a GitHub Actions validation workflow. Local mocked smoke checks passed for all seven adapters, Auto fallback, missing-key behavior, and status-endpoint secret safety. No successful GitHub Actions run or live provider call has been confirmed yet.
-- Required provider secrets must remain user-managed. Never create, expose, commit, or change secrets or deployment environment settings. New keys still needed for NVIDIA, Cloudflare (account ID and API token), OpenRouter, and Gemini. Existing Groq, OpenAI, and Anthropic configuration should be rechecked after deployment.
-- Next: validate CI, merge only after review, configure credentials in Vercel, then test each provider against live APIs and monitor usage/costs.
+- Mocked provider adapter tests and a GitHub Actions validation workflow are included. The committed test workflow completed successfully for merge commit `daf4d7e` on December 7, 2026. Earlier local mocked smoke checks also passed for all seven adapters, Auto fallback, missing-key behavior, and status-endpoint secret safety.
+- Live provider calls and Vercel credential configuration have not been verified. Required user-managed variables for newly added providers: `NVIDIA_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `OPENROUTER_API_KEY`, and `GEMINI_API_KEY`. Existing supported variables remain `GROQ_API_KEY`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY`. Never create, expose, commit, or change secrets or deployment settings.
+- Next: verify model IDs and provider API compatibility against current official documentation, check configured-provider status after deployment, and run live requests only when user-managed credentials are present. Continue Sutton Code and broader platform work without destabilizing the chat experience.
 - Avoid unnecessary rewrites. SuttonAI is the most developed product and should receive deliberate, low-risk improvements.
 
 ## 2. Leaf Picking Up Game
@@ -149,6 +149,7 @@ This is not a confirmed eighth repository. Keep it on the future-project list on
 ## Development record
 
 ### December 7, 2026
+- SuttonAI PR #6 was merged into `main` as commit [`daf4d7e`](https://github.com/Jdog0924/SuttonAI/commit/daf4d7e1244fcb91a5c750fde3dfe91a5a8adb7c). The provider-checks GitHub Actions workflow completed successfully for that commit (run #9). Live provider requests and deployment credentials remain unverified.
 - Confirmed all seven repositories exist under Jdog0924 and use main as their default branch.
 - Verified the daily development automation is enabled and its next scheduled run is December 8, 2026, approximately 8 AM Eastern.
 - Updated the automation instructions to include this expanded master directive, Sutton Code, project-specific product goals, historical-source review, and truthful execution/reporting requirements.
