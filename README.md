@@ -4,7 +4,7 @@ Sutton AI is an independent AI workspace created by Josiah Sutton. The project c
 
 ## Current capabilities
 
-- Chat interface with conversation history, optional browser-local memory, incognito mode, image attachments, voice input, and image generation.
+- Chat interface with conversation history, optional browser-local memory, incognito mode, image and text/source-file attachments, voice input, and image generation.
 - Manual selection between configured Groq, OpenAI, and Anthropic models, plus automatic routing and provider fallback.
 - General, Development, Writing, and Research response modes.
 - Live web research through Tavily, with source links shown beneath the research response.
@@ -34,7 +34,7 @@ The defaults are configured in `api/chat.js`. Check model availability and billi
 
 ## Additional model provider
 
-Google Gemini is also supported. Add `GEMINI_API_KEY` to the Vercel environment variables to enable the Gemini option in chat. You can optionally set `GEMINI_MODEL`; the default is `gemini-2.5-flash`. Provider API usage is billed by Google separately.
+Google Gemini is also supported. Add `GEMINI_API_KEY` to the Vercel environment variables to enable the Gemini option in chat. Text and source-code attachments support common text formats; PDF and Word document extraction are not included yet. You can optionally set `GEMINI_MODEL`; the default is `gemini-2.5-flash`. Provider API usage is billed by Google separately.
 
 ## Development workspace limitations
 
