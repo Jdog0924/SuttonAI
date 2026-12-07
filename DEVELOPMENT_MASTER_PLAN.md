@@ -24,7 +24,7 @@ This is the portfolio-level source of truth for product direction, current imple
 
 | Project | Repository | Current maturity | Current verified position |
 |---|---|---|---|
-| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Flagship web AI platform. Recent safety and model-availability improvements are present. Groq was reported working; OpenAI and Anthropic keys were reported missing and have not been activated or verified. |
+| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Flagship web AI platform. Multi-provider chat adapters, model selection, provider status checks, Auto fallback, mocked adapter tests, and a validation workflow are in draft PR #6. New provider credentials and production calls are not yet configured or verified. Groq was previously reported working; earlier OpenAI and Anthropic missing-key errors remain to be checked after deployment. |
 | Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Existing 3D game and gameplay systems. PR #1 remains open and is not mergeable against current main. Reconcile before merging or duplicating. |
 | Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, buy/sell, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer are documented as implemented. |
 | Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Original game remains in index.html. Latest uploaded source, Krillion (3).html, was compared with the repository and found identical after line-ending normalization. |
@@ -47,9 +47,13 @@ This is the portfolio-level source of truth for product direction, current imple
 A major long-term differentiator: a dedicated coding workspace with repository understanding, task planning, multi-file editing, safe build/test execution, independent review, diff previews, Git integration, task history, and Ask/Plan/Edit/Agent/Review modes. Use isolated execution, allowlists, and explicit permissions. Never execute arbitrary generated code on the host.
 
 ### Current work and next priorities
-- Recent commits added a safe provider-configuration status endpoint and UI handling for unavailable models.
-- Required provider secrets must remain user-managed. Never create, expose, commit, or change secrets or deployment environment settings.
-- Next: continue careful improvements to provider error handling, model selection, conversation reliability, and user experience.
+- Existing main-branch commits added a safe provider-configuration status endpoint and UI handling for unavailable models.
+- Draft PR #6 adds server-side adapters for NVIDIA NIM, Cloudflare Workers AI, OpenRouter, and Google Gemini, while preserving Groq, OpenAI, and Anthropic.
+- The model menu now reflects provider configuration. Auto mode uses mode-aware routing and tries other configured providers after failures; manually selected providers do not silently switch.
+- Image input remains supported for Groq vision, OpenAI, OpenRouter, Gemini, and Anthropic. Cloudflare Workers AI image generation remains on the existing image endpoint.
+- Added mocked provider adapter tests and a GitHub Actions validation workflow. Local mocked smoke checks passed for all seven adapters, Auto fallback, missing-key behavior, and status-endpoint secret safety. No successful GitHub Actions run or live provider call has been confirmed yet.
+- Required provider secrets must remain user-managed. Never create, expose, commit, or change secrets or deployment environment settings. New keys still needed for NVIDIA, Cloudflare (account ID and API token), OpenRouter, and Gemini. Existing Groq, OpenAI, and Anthropic configuration should be rechecked after deployment.
+- Next: validate CI, merge only after review, configure credentials in Vercel, then test each provider against live APIs and monitor usage/costs.
 - Avoid unnecessary rewrites. SuttonAI is the most developed product and should receive deliberate, low-risk improvements.
 
 ## 2. Leaf Picking Up Game
