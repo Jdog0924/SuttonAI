@@ -32,6 +32,10 @@ Set secrets in the Vercel project environment. Never place API keys in browser c
 
 The defaults are configured in `api/chat.js`. Check model availability and billing in each provider dashboard before enabling a provider. Sutton AI does not pool subscriptions or provide access to paid provider models without the corresponding API credentials.
 
+## Additional model provider
+
+Google Gemini is also supported. Add `GEMINI_API_KEY` to the Vercel environment variables to enable the Gemini option in chat. You can optionally set `GEMINI_MODEL`; the default is `gemini-2.5-flash`. Provider API usage is billed by Google separately.
+
 ## Development workspace limitations
 
 The current Development workspace sends the selected file and task to the configured AI model and lets the user download a revised result. It does not execute arbitrary code, access a local project directory, create Git commits, or change GitHub repositories. Those capabilities require a separate isolated execution service and explicit repository permissions. Do not treat model-generated code as tested until it has been run in a controlled environment.
