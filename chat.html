@@ -116,6 +116,37 @@ body.incog #incb{background:#25362a;color:#c5ddc9}
 @media(max-width:560px){.modelbar{gap:6px}.modelbar select{max-width:48%;flex:1}.modelbar .hint{display:none}}
 
 .modelbar select{font:inherit;font-size:12px}
+/* Sutton AI visual refresh: light by default, restrained dark option. */
+:root{color-scheme:light;--bg:#fbfcfa;--side:#f4f6f3;--card:#fff;--bub:#f0f3ef;--text:#202820;--mut:#68746b;--line:#e1e7e0;--g:#547d60}
+body{background:var(--bg);color:var(--text)}#side{background:var(--side);border-right:1px solid var(--line)}
+.nb:hover,.ci:hover,.ci.on{background:#e8eee8}.logo,#hero h2{color:#26352a}
+.mark,.av{background:#527b5d var(--s) center/58% no-repeat;border-color:#dce6dc}#chat{background:var(--bg)}
+.user .bub{background:#edf2ed;color:#243127}.bub{color:var(--text)}
+.card{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(25,45,28,.035)}.card:hover{background:#f6f9f5;border-color:#cbd9cc}
+#box{background:#fff;border-color:#d8e0d8;box-shadow:0 3px 14px rgba(25,45,28,.06)}#box:focus-within{border-color:#8aa992;box-shadow:0 0 0 3px rgba(84,125,96,.10)}
+textarea{color:var(--text)}#send{background:#527b5d;color:white;border:0}#send:not(:disabled):hover{background:#3f664a}
+#attach,#mic{color:#68746b}#attach:hover,#mic:hover{background:#edf2ed;color:#26352a}
+pre{background:#f2f4f2;color:#26352a;border:1px solid #e0e6df}code{background:#edf1ec;color:#314d37}pre code{background:none;color:inherit}
+#modal{background:rgba(24,35,26,.28)}#mbox{background:#fff;border-color:var(--line);color:var(--text);box-shadow:0 18px 60px rgba(24,35,26,.16)}
+.mi,.mrow input{background:#f6f8f5;color:var(--text);border-color:var(--line)}.btn{background:#527b5d;color:white}.btn2{background:#edf2ed;color:#314536}
+#toast{background:#26352a;color:#fff;border-color:#26352a}#incbar{background:#f0f4ef;color:#435d48;border-bottom:1px solid #dce6dc}
+body.incog #side{background:var(--side)}body.incog #incb{background:#e9f0e9;color:#435d48}
+.modelbar select{background:#fff;color:var(--text);border-color:var(--line)}.modelbar select:focus{border-color:#8aa992}
+.modelbar label,.modelbar .hint{color:var(--mut)}.provider-tag{color:#58745d}.source-list a{color:#426b4b}
+.msg-actions{gap:7px;margin-top:8px}.msg-actions .icon-action{width:30px;height:30px;display:grid;place-items:center;border:1px solid transparent;border-radius:8px;color:#6b776d;padding:6px;transition:background .15s,border-color .15s,color .15s}
+.msg-actions .icon-action svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.msg-actions .icon-action:hover{background:#edf2ed;border-color:#dce6dc;color:#314b36}
+#themeb{gap:9px}.theme-icon{width:18px;text-align:center;font-size:17px}
+body.dark{color-scheme:dark;--bg:#202520;--side:#191e1a;--card:#272e28;--bub:#2d352f;--text:#e8eee8;--mut:#a1ada3;--line:#39443b}
+body.dark #side{border-right-color:var(--line)}body.dark .nb:hover,body.dark .ci:hover,body.dark .ci.on{background:#303a32}
+body.dark .logo,body.dark #hero h2{color:var(--text)}body.dark .user .bub{background:#303a32;color:var(--text)}
+body.dark .card,body.dark #box,body.dark .modelbar select{background:#272e28;border-color:var(--line);color:var(--text)}
+body.dark .card:hover,body.dark #attach:hover,body.dark #mic:hover,body.dark .msg-actions .icon-action:hover{background:#303a32}
+body.dark pre{background:#141a15;color:#e8eee8;border-color:var(--line)}body.dark code{background:#303a32;color:#dcebdd}
+body.dark #modal{background:rgba(0,0,0,.58)}body.dark #mbox{background:var(--bg);color:var(--text);border-color:var(--line)}
+body.dark .mi,body.dark .mrow input{background:var(--card);color:var(--text);border-color:var(--line)}body.dark .btn2{background:var(--card);color:var(--text)}
+body.dark #incbar{background:#29372c;color:#d4e5d5;border-color:#405344}body.dark.incog #side{background:var(--side)}
+body.dark .provider-tag{color:#a8c7ad}body.dark .source-list a{color:#b2d0b7}body.dark .msg-actions .icon-action{color:var(--mut)}
+@media(max-width:760px){#side{box-shadow:12px 0 32px rgba(20,35,22,.08)}#top{background:var(--bg);color:var(--text)}}
 </style>
 </head>
 <body>
@@ -127,6 +158,7 @@ body.incog #incb{background:#25362a;color:#c5ddc9}
   <div id="list"></div>
   <button class="nb" id="incb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg><span id="incl">Incognito</span></button>
   <button class="nb" id="memb">Memory</button>
+  <button class="nb" id="themeb" type="button" aria-label="Switch color theme"><span class="theme-icon" aria-hidden="true">◐</span><span id="themelabel">Dark appearance</span></button>
 </aside>
 <div id="ov"></div>
 <div id="main">
@@ -135,7 +167,7 @@ body.incog #incb{background:#25362a;color:#c5ddc9}
   <div id="chat"><div class="wrap" id="log"></div></div>
   <div id="bar">
     <div id="prev"></div>
-    <div class="modelbar"><label for="model">MODEL</label><select id="model" aria-label="Choose AI model"><option value="auto">Auto</option><option value="groq-fast">Groq · Fast</option><option value="groq-smart">Groq · Reasoning</option><option value="openai">OpenAI · GPT-4.1</option><option value="claude">Claude · Sonnet</option></select><label for="mode">MODE</label><select id="mode" aria-label="Choose assistant mode"><option value="general">General</option><option value="code">Development</option><option value="writing">Writing</option><option value="research">Research</option></select><span class="hint">Switch models anytime</span></div>
+    <div class="modelbar"><label for="model">MODEL</label><select id="model" aria-label="Choose AI model"><option value="auto">Auto</option><option value="groq-fast">Groq · Fast</option><option value="groq-smart">Groq · Reasoning</option><option value="openai">OpenAI · GPT-4.1</option><option value="claude">Claude · Sonnet</option><option value="gemini">Google · Gemini</option></select><label for="mode">MODE</label><select id="mode" aria-label="Choose assistant mode"><option value="general">General</option><option value="code">Development</option><option value="writing">Writing</option><option value="research">Research</option></select><span class="hint">Switch models anytime</span></div>
     <div id="box"><button id="attach" title="Add photos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" accept="image/*" multiple hidden><textarea id="in" rows="1" placeholder="Message Sutton AI"></textarea><button id="mic" title="Voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button id="send" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     <div id="note">Sutton AI can make mistakes. Double check important info.</div>
   </div>
@@ -153,13 +185,22 @@ const $=id=>document.getElementById(id),log=$("log"),inp=$("in"),send=$("send"),
 const modelSelect=$("model"),modeSelect=$("mode");
 modelSelect.value=localStorage.getItem("sutton_model")||"auto";modeSelect.value=localStorage.getItem("sutton_mode")||"general";
 modelSelect.onchange=()=>localStorage.setItem("sutton_model",modelSelect.value);modeSelect.onchange=()=>localStorage.setItem("sutton_mode",modeSelect.value);
+function setTheme(theme){const dark=theme==="dark";document.body.classList.toggle("dark",dark);localStorage.setItem("sutton_theme",dark?"dark":"light");$("themelabel").textContent=dark?"Light appearance":"Dark appearance";$("themeb").querySelector(".theme-icon").textContent=dark?"☼":"◐"}
+setTheme(localStorage.getItem("sutton_theme")==="dark"?"dark":"light");
+$("themeb").onclick=()=>setTheme(document.body.classList.contains("dark")?"light":"dark");
 const CARDS=[["Explain something","Break down a tricky topic simply","Explain how compound interest works in simple terms"],["Write for me","Draft an email, essay, or post","Help me write a professional email asking for a meeting"],["Plan it out","Build a schedule or step-by-step plan","Help me plan a productive weekly schedule"],["Fix my code","Debug or write a script","Write a Python script that renames all files in a folder"],["Make an image","Describe it and I will draw it","Create an image of a glowing futuristic city at sunset"],["Brainstorm ideas","Get creative project or business ideas","Give me 10 creative side project ideas"]];
 let incog=false;
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 let chats=load("sutton_chats",[]).filter(c=>c.msgs&&c.msgs.length),mem=load("sutton_mem",[]),cur=null,busy=false;
 function save(){try{localStorage.setItem("sutton_chats",JSON.stringify(chats.map(c=>({...c,msgs:c.msgs.map(m=>{const {full,fullImg,...r}=m;return r})}))));localStorage.setItem("sutton_mem",JSON.stringify(mem))}catch(e){}}
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-function md(t){return esc(t).split("```").map((p,i)=>i%2?"<pre><code>"+p.replace(/^\w*\n/,"")+"</code></pre>":p.replace(/^#{1,6} (.+)$/gm,"<b>$1</b>").replace(/^[ \t]*[-*] /gm,"\u2022 ").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")).join("")}
+function md(t){
+  const parts=esc(String(t||"")).split("```");
+  return parts.map((part,i)=>{
+    if(i%2){const lines=part.split("\n"),language=/^[\\w+-]+$/.test(lines[0].trim())?lines.shift().trim():"";return '<pre><code'+(language?' data-language="'+language+'"':'')+'>'+lines.join("\n")+'</code></pre>'}
+    return part.replace(/^#{1,6} (.+)$/gm,"<b>$1</b>").replace(/\\*\\*([^*]+)\\*\\*/g,"<strong>$1</strong>").replace(/\\*([^*\\n]+)\\*/g,"<em>$1</em>").replace(/\`([^\`]+)\`/g,"<code>$1</code>").replace(/^[ \\t]*[-*] /gm,"• ");
+  }).join("");
+}
 function toast(t){const e=$("toast");e.textContent=t;e.className="show";setTimeout(()=>e.className="",2200)}
 function closeSide(){$("side").classList.remove("open");$("ov").style.display="none"}
 function renderList(){
@@ -189,12 +230,13 @@ function add(role,html){
 }
 function addCopy(c,text){
   const bar=document.createElement("div");bar.className="msg-actions";
-  const copy=document.createElement("button");copy.textContent="Copy";
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy",1400)}catch(e){toast("Clipboard unavailable")}};
-  const edit=document.createElement("button");edit.textContent="Edit prompt";
+  const makeAction=(label,icon)=>{const b=document.createElement("button");b.type="button";b.className="icon-action";b.title=label;b.setAttribute("aria-label",label);b.innerHTML=icon;return b};
+  const copy=makeAction("Copy response",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>');
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Copied to clipboard")}catch(e){toast("Clipboard unavailable")}};
+  const edit=makeAction("Edit your prompt",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>');
   edit.onclick=()=>{if(!cur)return;const idx=cur.msgs.findIndex(m=>m.role==="assistant"&&m.content===text);if(idx<0)return;let userIdx=idx-1;while(userIdx>=0&&cur.msgs[userIdx].role!=="user")userIdx--;if(userIdx<0)return;const prompt=cur.msgs[userIdx].content;cur.msgs=cur.msgs.slice(0,userIdx);inp.value=prompt;inp.dispatchEvent(new Event("input"));save();render();inp.focus()};
-  const share=document.createElement("button");share.textContent="Share";
-  share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Sutton AI response",text});else{await navigator.clipboard.writeText(text);share.textContent="Copied";setTimeout(()=>share.textContent="Share",1400)}}catch(e){}};
+  const share=makeAction("Share response",'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></svg>');
+  share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Sutton AI response",text});else{await navigator.clipboard.writeText(text);toast("Response copied so you can share it")}}catch(e){}};
   bar.append(copy,edit,share);c.appendChild(bar);
 }
 function render(){
