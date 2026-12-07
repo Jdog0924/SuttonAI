@@ -195,10 +195,10 @@ let chats=load("sutton_chats",[]).filter(c=>c.msgs&&c.msgs.length),mem=load("sut
 function save(){try{localStorage.setItem("sutton_chats",JSON.stringify(chats.map(c=>({...c,msgs:c.msgs.map(m=>{const {full,fullImg,...r}=m;return r})}))));localStorage.setItem("sutton_mem",JSON.stringify(mem))}catch(e){}}
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function md(t){
-  const parts=esc(String(t||"")).split("```");
+  const parts=esc(String(t||"")).split("\`\`\`");
   return parts.map((part,i)=>{
-    if(i%2){const lines=part.split("\n"),language=/^[\\w+-]+$/.test(lines[0].trim())?lines.shift().trim():"";return '<pre><code'+(language?' data-language="'+language+'"':'')+'>'+lines.join("\n")+'</code></pre>'}
-    return part.replace(/^#{1,6} (.+)$/gm,"<b>$1</b>").replace(/\\*\\*([^*]+)\\*\\*/g,"<strong>$1</strong>").replace(/\\*([^*\\n]+)\\*/g,"<em>$1</em>").replace(/\`([^\`]+)\`/g,"<code>$1</code>").replace(/^[ \\t]*[-*] /gm,"• ");
+    if(i%2){const lines=part.split("\n"),language=/^\w[\w+-]*$/.test(lines[0].trim())?lines.shift().trim():"";return '<pre><code'+(language?' data-language="'+language+'"':'')+'>'+lines.join("\n")+'</code></pre>'}
+    return part.replace(/^#{1,6} (.+)$/gm,"<b>$1</b>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*\n]+)\*/g,"<em>$1</em>").replace(/\`([^\`]+)\`/g,"<code>$1</code>").replace(/^[ \t]*[-*] /gm,"• ");
   }).join("");
 }
 function toast(t){const e=$("toast");e.textContent=t;e.className="show";setTimeout(()=>e.className="",2200)}
