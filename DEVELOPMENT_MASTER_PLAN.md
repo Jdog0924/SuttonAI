@@ -1,0 +1,170 @@
+# Seven-Project Development Master Plan
+
+**Owner:** Josiah Sutton  
+**GitHub:** [Jdog0924](https://github.com/Jdog0924)  
+**Last reviewed:** December 7, 2026  
+**Scope:** The seven confirmed repositories listed below. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
+
+This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
+
+## Operating principles
+
+- Build complete, useful product capabilities rather than activity for its own sake.
+- Preserve existing work, user decisions, and each project's identity.
+- Inspect current code and relevant history before making changes.
+- Prefer cohesive milestones, sensible architecture, and small safe iterations where appropriate.
+- Test builds, behavior, security, and integration where tooling permits. Distinguish implemented, statically reviewed, locally tested, CI-tested, and production-verified.
+- Never claim tests, deployments, provider integrations, or features that have not been verified.
+- Protect credentials, user data, deployment settings, billing, and destructive operations.
+- No paid services or hosting purchases without explicit permission.
+- Launch projects independently when each is stable and demonstrably useful. Do not wait for all seven to be complete.
+- The supported recurring workflow is one daily flexible scheduled automation, not continuous background development. Report only work actually completed.
+
+## Portfolio snapshot
+
+| Project | Repository | Current maturity | Current verified position |
+|---|---|---|---|
+| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Flagship web AI platform. Recent safety and model-availability improvements are present. Groq was reported working; OpenAI and Anthropic keys were reported missing and have not been activated or verified. |
+| Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Existing 3D game and gameplay systems. PR #1 remains open and is not mergeable against current main. Reconcile before merging or duplicating. |
+| Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, buy/sell, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer are documented as implemented. |
+| Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Original game remains in index.html. Latest uploaded source, Krillion (3).html, was compared with the repository and found identical after line-ending normalization. |
+| ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | C#/.NET scanning core has cancellable inventory scanning, progress, file metadata, error reporting, reparse-point skipping, and largest-file queries. Compilation and automated tests were not verified in the connector environment. |
+| Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner foundation is in draft PR #1. CI and browser review are pending. No live provider or external tool execution exists. |
+| World-Trace | [Jdog0924/World-Trace](https://github.com/Jdog0924/World-Trace) | Product definition | Repository currently contains product direction and data-integrity requirements. Globe application and infrastructure datasets are not yet implemented. |
+
+## 1. SuttonAI
+
+**Purpose:** A multi-model AI platform for conversation, research, software development, agents, and productivity.
+
+### Long-term direction
+- Reliable provider adapters for OpenAI, Anthropic, Gemini, Groq, and other appropriate providers.
+- Genuine model availability checks, model switching, streaming, error handling, fallbacks, context management, and cost awareness.
+- Research with real source discovery, source evaluation, clickable citations, and uncertainty labels.
+- Better conversation history, search, attachments, context handling, recovery, and formatting.
+- Secure file intelligence, multimodal features, agents, and productivity workflows.
+
+### Sutton Code
+A major long-term differentiator: a dedicated coding workspace with repository understanding, task planning, multi-file editing, safe build/test execution, independent review, diff previews, Git integration, task history, and Ask/Plan/Edit/Agent/Review modes. Use isolated execution, allowlists, and explicit permissions. Never execute arbitrary generated code on the host.
+
+### Current work and next priorities
+- Recent commits added a safe provider-configuration status endpoint and UI handling for unavailable models.
+- Required provider secrets must remain user-managed. Never create, expose, commit, or change secrets or deployment environment settings.
+- Next: continue careful improvements to provider error handling, model selection, conversation reliability, and user experience.
+- Avoid unnecessary rewrites. SuttonAI is the most developed product and should receive deliberate, low-risk improvements.
+
+## 2. Leaf Picking Up Game
+
+**Purpose:** A polished 3D leaf-picking simulator with satisfying collection mechanics and progression.
+
+### Priorities
+- Reconcile PR #1, [Fix third-person movement, player animation, and HUD controls](https://github.com/Jdog0924/Leaf-Picking-Up-Game/pull/1), with current main.
+- The PR is open and currently reported not mergeable. Review the full diff and current source, fix conflicts, and test movement, camera, animation, pickup/scoop behavior, and HUD controls before merging.
+- Improve physics, collision, equipment, environments, objectives, scoring, progression, save systems, audio, settings, accessibility, and performance.
+- Do not duplicate work already present on main or replace the existing game.
+
+## 3. Day Trading Game
+
+**Purpose:** A substantial browser-based trading simulator. It must remain clearly simulated and must not imply real-money trading.
+
+### Implemented foundation
+- $100,000 virtual starting balance.
+- Simulated stock prices, watchlist, buy/sell orders, portfolio value and returns, average cost, unrealized P/L, browser-local persistence, responsive layout, and simulation disclaimer.
+
+### Next priorities
+- Order types, risk controls, transaction history, historical chart ranges, portfolio analytics, market sessions/events, challenges, and progression.
+- Consider short selling or options only as clearly labeled simulations with appropriate risk explanations.
+- Clearly distinguish simulated data from any future live market information.
+
+## 4. Krillion
+
+**Purpose:** Preserve and expand the original daily trivia game.
+
+### Preservation requirements
+- Keep the original game identity, content, and core experience.
+- The latest user upload, **Krillion (3).html**, was compared with the current GitHub index.html and found identical after normalizing CRLF/LF line endings. Do not re-import it unnecessarily.
+- Do not use the older 41 KB upload as the current source baseline.
+
+### Next priorities
+- Inspect existing mechanics and question data before changing them.
+- Improve question quality and coverage, categories, difficulty, daily challenges, game modes, streaks, achievements, statistics, persistence, responsive behavior, accessibility, sound, and animation.
+- Add multiplayer only if a reliable and appropriately scoped implementation is feasible.
+
+## 5. ClearSpace
+
+**Purpose:** A Windows-first C#/.NET storage intelligence and safe cleanup application.
+
+### Implemented foundation
+The initial core includes cancellable filesystem inventory scans, progress reporting, file paths/sizes/modification dates, permission and filesystem error reporting, reparse-point skipping, and largest-file queries. No files are deleted or modified.
+
+### Next priorities
+- Add folder aggregation and automated tests.
+- Add duplicate detection using file hashes, with careful resource limits.
+- Add conservative temporary-file classification and review-first cleanup previews.
+- Later build storage visualization, filtering, reports, and a professional Windows interface.
+- Never automatically delete files. Require explicit confirmation, show exact paths and estimates, prefer reversible cleanup, and protect system/recovery-critical locations.
+
+## 6. Nexus AI
+
+**Purpose:** A real agent-building and orchestration workspace.
+
+### First application milestone
+Draft PR #1, [Build the first Nexus agent workspace](https://github.com/Jdog0924/Nexus-AI/pull/1), adds:
+- A responsive TypeScript/Vite application shell.
+- Versioned agent configuration.
+- Objective and instruction editor.
+- Tool selection metadata and execution limits.
+- Browser-local draft storage and JSON export.
+- Safe mock execution with visible traces and local run history.
+- Strict TypeScript configuration and a GitHub Actions build workflow.
+
+**Important limitation:** The mock runner does not call a model, browse the web, read files, or execute tools. Provider adapters, real tool execution, backend persistence, and multi-agent orchestration remain unimplemented.
+
+### Next priorities
+- Verify CI and review the application in a browser before making the PR ready for merge.
+- Add schema validation and automated tests.
+- Add a provider abstraction with user-supplied credentials kept out of source control.
+- Implement approval-gated tools, observable run traces, budgets, timeouts, and sandbox boundaries.
+- Add explicit multi-agent handoffs only after the single-agent execution path is reliable.
+
+## 7. World-Trace
+
+**Purpose:** An interactive 3D explorer for public global internet infrastructure.
+
+### Next priorities
+- Establish the web application and interactive globe foundation.
+- Define typed geographic records and dataset metadata before importing infrastructure data.
+- Add selectable layers, detail panels, search, and filtering.
+- Every real dataset must include source, publication/update date, attribution, license, and confidence.
+- Label approximate geometry and omit uncertain records. Never invent routes, landing points, or data-center locations.
+- Do not map private customer connections or imply real-time traffic without a legitimate public source.
+
+## Pending future idea: FindMe / WhereAmI
+
+This is not a confirmed eighth repository. Keep it on the future-project list only. Its intended direction is consent-based discovery of publicly accessible photos of the user themselves. Do not build stranger-identification or face-recognition functionality, and do not create a repository until the user explicitly confirms and approves setup.
+
+## Development record
+
+### December 7, 2026
+- Confirmed all seven repositories exist under Jdog0924 and use main as their default branch.
+- Verified the daily development automation is enabled and its next scheduled run is December 8, 2026, approximately 8 AM Eastern.
+- Updated the automation instructions to include this expanded master directive, Sutton Code, project-specific product goals, historical-source review, and truthful execution/reporting requirements.
+- Nexus AI: created branch `feat/nexus-agent-builder-foundation` and draft PR #1 with the first agent-builder/mock-runner foundation. CI and browser verification are pending.
+- Leaf Game PR #1 was inspected. It remains open and not mergeable. Its proposed character animation and camera changes require reconciliation and testing against current main.
+- The latest Krillion source upload was confirmed synchronized with the repository.
+- ClearSpace compilation remains unverified; prior connector access allowed source review but not a local .NET build.
+
+## Session checklist
+
+Before each development session:
+1. Read this plan and inspect the current default branch and recent commits.
+2. Review relevant issues, PRs, and CI results.
+3. Read the actual files related to the proposed task.
+4. Review accessible relevant prior conversations and the latest user-provided source files.
+5. Confirm that requested features are not already implemented.
+6. Choose the highest-value safe milestone.
+7. Implement and test what the available environment supports.
+8. Review the diff and security implications.
+9. Commit, push, and use a PR when appropriate.
+10. Update this plan with verified results, limitations, and next priorities.
+
+Do not mark work complete merely because it was discussed, coded, or committed. Record its actual validation level.
