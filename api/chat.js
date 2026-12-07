@@ -12,7 +12,8 @@ const MODELS = {
   "groq-fast": { provider: "groq", model: process.env.GROQ_FAST_MODEL || "openai/gpt-oss-20b", label: "Groq · Fast" },
   "groq-smart": { provider: "groq", model: process.env.MODEL || "openai/gpt-oss-120b", label: "Groq · Reasoning" },
   "openai": { provider: "openai", model: process.env.OPENAI_MODEL || "gpt-4.1", label: "OpenAI · GPT-4.1" },
-  "claude": { provider: "anthropic", model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929", label: "Anthropic · Claude Sonnet" }
+  "claude": { provider: "anthropic", model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929", label: "Anthropic · Claude Sonnet" },
+  "gemini": { provider: "gemini", model: process.env.GEMINI_MODEL || "gemini-2.5-flash", label: "Google · Gemini" }
 };
 
 function chooseModel(requested, mode, hasImage) {
@@ -27,6 +28,7 @@ function chooseModel(requested, mode, hasImage) {
   if (process.env.GROQ_API_KEY) return hasImage ? { provider: "groq", model: process.env.VISION_MODEL || "qwen/qwen3.8-27b", label: "Groq · Vision" } : MODELS["groq-smart"];
   if (process.env.OPENAI_API_KEY) return MODELS.openai;
   if (process.env.ANTHROPIC_API_KEY) return MODELS.claude;
+  if (process.env.GEMINI_API_KEY) return MODELS.gemini;
   return null;
 }
 
@@ -53,6 +55,30 @@ async function callOpenAICompatible({ key, base, model, messages, system, hasIma
   if (typeof reply !== "string" || !reply.trim()) throw new Error("The AI provider returned an empty response.");
   return reply;
 }
+
+async function callGemini({ key, model, messages, system }) {
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: Array.isArray(m.content) ? m.content.map((part) => {
+      if (part.type === "image_url") {
+        const match = /^data:(image\\/(?:png|jpeg|webp|gif));base64,(.+)$/i.exec(part.image_url.url);
+        if (!match) throw new Error("Gemini received an unsupported image format.");
+        return { inline_data: { mime_type: match[1], data: match[2] } };
+      }
+      return { text: part.text || "" };
+    }) : [{ text: m.content }]
+  }));
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { maxOutputTokens: 5000, temperature: 0.6 } })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error?.message || "Gemini returned an error.");
+  const reply = (data?.candidates?.[0]?.content?.parts || []).filter((part) => typeof part.text === "string").map((part) => part.text).join("\\n");
+  if (!reply.trim()) throw new Error(data?.promptFeedback?.blockReason ? "Gemini blocked this request: " + data.promptFeedback.blockReason : "Gemini returned an empty response.");
+  return reply;
+}
+
 async function callAnthropic({ key, model, messages, system }) {
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -109,25 +135,29 @@ export default async function handler(req, res) {
   const providers = {
     groq: () => callOpenAICompatible({ key: process.env.GROQ_API_KEY, base: "https://api.groq.com/openai/v1", model: selected.model, messages, system, hasImage }),
     openai: () => callOpenAICompatible({ key: process.env.OPENAI_API_KEY, base: "https://api.openai.com/v1", model: selected.model, messages, system, hasImage }),
-    anthropic: () => callAnthropic({ key: process.env.ANTHROPIC_API_KEY, model: selected.model, messages, system })
+    anthropic: () => callAnthropic({ key: process.env.ANTHROPIC_API_KEY, model: selected.model, messages, system }),
+    gemini: () => callGemini({ key: process.env.GEMINI_API_KEY, model: selected.model, messages, system })
   };
-  if (!process.env[selected.provider === "groq" ? "GROQ_API_KEY" : selected.provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]) {
-    return res.status(503).json({ error: selected.label + " is not configured. Add its API key in Vercel environment variables." });
+  const keyName = { groq: "GROQ_API_KEY", openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY" }[selected.provider];
+  if (!process.env[keyName]) {
+    return res.status(503).json({ error: selected.label + " is not configured. Add " + keyName + " in Vercel environment variables." });
   }
   try {
     const reply = await providers[selected.provider]();
     return res.status(200).json({ reply, provider: selected.provider, model: selected.model, label: selected.label, mode });
   } catch (error) {
     if (body.model === "auto") {
-      const fallbackOrder = ["groq", "openai", "anthropic"].filter((provider) => provider !== selected.provider && process.env[provider === "groq" ? "GROQ_API_KEY" : provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]);
+      const fallbackOrder = ["groq", "openai", "anthropic", "gemini"].filter((provider) => provider !== selected.provider && process.env[{groq:"GROQ_API_KEY",openai:"OPENAI_API_KEY",anthropic:"ANTHROPIC_API_KEY",gemini:"GEMINI_API_KEY"}[provider]]);
       for (const provider of fallbackOrder) {
         try {
-          const fallback = MODELS[provider === "anthropic" ? "claude" : provider === "openai" ? "openai" : "groq-smart"];
+          const fallback = MODELS[provider === "anthropic" ? "claude" : provider === "openai" ? "openai" : provider === "gemini" ? "gemini" : "groq-smart"];
           const reply = provider === "groq"
             ? await callOpenAICompatible({ key: process.env.GROQ_API_KEY, base: "https://api.groq.com/openai/v1", model: fallback.model, messages, system, hasImage })
             : provider === "openai"
               ? await callOpenAICompatible({ key: process.env.OPENAI_API_KEY, base: "https://api.openai.com/v1", model: fallback.model, messages, system, hasImage })
-              : await callAnthropic({ key: process.env.ANTHROPIC_API_KEY, model: fallback.model, messages, system });
+              : provider === "anthropic"
+                ? await callAnthropic({ key: process.env.ANTHROPIC_API_KEY, model: fallback.model, messages, system })
+                : await callGemini({ key: process.env.GEMINI_API_KEY, model: fallback.model, messages, system });
           return res.status(200).json({ reply, provider, model: fallback.model, label: fallback.label + " · fallback", mode });
         } catch (_) { /* Try the next configured provider. */ }
       }
