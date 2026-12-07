@@ -61,21 +61,33 @@ async function callGemini({ key, model, messages, system }) {
     role: m.role === "assistant" ? "model" : "user",
     parts: Array.isArray(m.content) ? m.content.map((part) => {
       if (part.type === "image_url") {
-        const match = /^data:(image\\/(?:png|jpeg|webp|gif));base64,(.+)$/i.exec(part.image_url.url);
-        if (!match) throw new Error("Gemini received an unsupported image format.");
+        const match = /^data:(image[^;]+);base64,(.+)$/i.exec(part.image_url.url);
+        if (!match || !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(match[1].toLowerCase())) {
+          throw new Error("Gemini received an unsupported image format.");
+        }
         return { inline_data: { mime_type: match[1], data: match[2] } };
       }
       return { text: part.text || "" };
     }) : [{ text: m.content }]
   }));
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-    method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { maxOutputTokens: 5000, temperature: 0.6 } })
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents,
+      generationConfig: { maxOutputTokens: 5000, temperature: 0.6 }
+    })
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data?.error?.message || "Gemini returned an error.");
-  const reply = (data?.candidates?.[0]?.content?.parts || []).filter((part) => typeof part.text === "string").map((part) => part.text).join("\\n");
-  if (!reply.trim()) throw new Error(data?.promptFeedback?.blockReason ? "Gemini blocked this request: " + data.promptFeedback.blockReason : "Gemini returned an empty response.");
+  const reply = (data?.candidates?.[0]?.content?.parts || [])
+    .filter((part) => typeof part.text === "string")
+    .map((part) => part.text)
+    .join("\n");
+  if (!reply.trim()) throw new Error(data?.promptFeedback?.blockReason
+    ? "Gemini blocked this request: " + data.promptFeedback.blockReason
+    : "Gemini returned an empty response.");
   return reply;
 }
 
