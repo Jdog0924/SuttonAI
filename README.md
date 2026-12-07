@@ -16,22 +16,21 @@ Sutton AI is an independent AI workspace created by Josiah Sutton. The project c
 
 Set secrets in the Vercel project environment. Never place API keys in browser code or commit them to Git.
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `GROQ_API_KEY` | At least one provider key | Groq chat and vision |
-| `OPENAI_API_KEY` | Optional | OpenAI models |
-| `ANTHROPIC_API_KEY` | Optional | Claude models |
-| `TAVILY_API_KEY` | Research mode | Live web search and source snippets |
-| `MODEL` | Optional | Groq default text model |
-| `GROQ_FAST_MODEL` | Optional | Groq fast model |
-| `OPENAI_MODEL` | Optional | OpenAI model override |
-| `ANTHROPIC_MODEL` | Optional | Claude model override |
-| `VISION_MODEL` | Optional | Groq vision model |
-| `CLOUDFLARE_ACCOUNT_ID` | Image generation | Cloudflare account |
-| `CLOUDFLARE_API_TOKEN` | Image generation | Cloudflare AI token |
+| Variable | Purpose |
+|---|---|
+| `GROQ_API_KEY` | Groq chat and vision |
+| `OPENAI_API_KEY` | OpenAI chat and vision |
+| `NVIDIA_API_KEY` | NVIDIA NIM chat |
+| `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` | Cloudflare Workers AI chat and image generation |
+| `OPENROUTER_API_KEY` | OpenRouter model routing |
+| `GEMINI_API_KEY` | Google Gemini chat and vision |
+| `ANTHROPIC_API_KEY` | Claude chat and vision |
+| `TAVILY_API_KEY` | Live web research |
 
-The defaults are configured in `api/chat.js`. Check model availability and billing in each provider dashboard before enabling a provider. Sutton AI does not pool subscriptions or provide access to paid provider models without the corresponding API credentials.
+Optional model overrides: `MODEL`, `GROQ_FAST_MODEL`, `VISION_MODEL`, `OPENAI_MODEL`, `NVIDIA_MODEL`, `CLOUDFLARE_MODEL`, `OPENROUTER_MODEL`, `GEMINI_MODEL`, and `ANTHROPIC_MODEL`. Defaults are defined in `api/chat.js`. Confirm model availability and billing in each provider dashboard. Sutton AI does not pool subscriptions or provide paid model access without the corresponding credentials.
 
+The model menu checks provider configuration through `/api/status`. Auto mode tries configured providers in a mode-aware order and moves to another configured provider if a request fails. Manually selected models do not silently switch providers. Image attachments are sent only to models marked as image-capable.
+ 
 ## Development workspace limitations
 
 The current Development workspace sends the selected file and task to the configured AI model and lets the user download a revised result. It does not execute arbitrary code, access a local project directory, create Git commits, or change GitHub repositories. Those capabilities require a separate isolated execution service and explicit repository permissions. Do not treat model-generated code as tested until it has been run in a controlled environment.
