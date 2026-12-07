@@ -70,7 +70,7 @@ async function runProvider(c,messages,system,hasImage=false){
  if(p==="openai")return callCompatible({key:process.env.OPENAI_API_KEY,base:"https://api.openai.com/v1",model:c.model,messages,system});
  if(p==="nvidia")return callCompatible({key:process.env.NVIDIA_API_KEY,base:"https://integrate.api.nvidia.com/v1",model:c.model,messages,system});
  if(p==="cloudflare")return callCompatible({key:process.env.CLOUDFLARE_API_TOKEN,base:"https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID)+"/ai/v1",model:c.model,messages,system});
- if(p==="openrouter")return callCompatible({key:process.env.OPENROUTER_API_KEY,base:"https://openrouter.ai/api/v1",model:c.model,messages,system,headers:{"HTTP-Referer":"https://suttonai.vercel.app","X-Title":"Sutton AI"}});
+ if(p==="openrouter")return callCompatible({key:process.env.OPENROUTER_API_KEY,base:"https://openrouter.ai/api/v1",model:c.model,messages,system,headers:{"X-Title":"Sutton AI"}});
  if(p==="gemini")return callGemini({key:process.env.GEMINI_API_KEY,model:c.model,messages,system});
  if(p==="anthropic")return callAnthropic({key:process.env.ANTHROPIC_API_KEY,model:c.model,messages,system});
  throw new Error("Unsupported AI provider.");
