@@ -13,7 +13,7 @@ const MODELS = {
  nvidia:{provider:"nvidia",model:process.env.NVIDIA_MODEL||"meta/llama-3.1-70b-instruct",label:"NVIDIA · NIM",images:false},
  cloudflare:{provider:"cloudflare",model:process.env.CLOUDFLARE_MODEL||"@cf/meta/llama-3.1-8b-instruct",label:"Cloudflare · Workers AI",images:false},
  openrouter:{provider:"openrouter",model:process.env.OPENROUTER_MODEL||"openai/gpt-4.1",label:"OpenRouter · GPT-4.1",images:true},
- gemini:{provider:"gemini",model:process.env.GEMINI_MODEL||"gemini-2.5-flash",label:"Google · Gemini 2.5 Flash",images:true},
+ gemini:{provider:"gemini",model:process.env.GEMINI_MODEL||"gemini-3.8-flash",label:"Google · Gemini 2.5 Flash",images:true},
  claude:{provider:"anthropic",model:process.env.ANTHROPIC_MODEL||"claude-sonnet-4-5-20250929",label:"Anthropic · Claude Sonnet",images:true}
 };
 const PROVIDER_KEYS = {
@@ -57,8 +57,8 @@ async function callGemini({key,model,messages,system}){
   if(!match)throw new Error("Unsupported image format for Gemini.");
   return {inline_data:{mime_type:match[1],data:match[2]}};
  }):[{text:m.content}]}));
- const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
- const response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{maxOutputTokens:5000,temperature:0.6}})});
+ const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent";
+ const response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{maxOutputTokens:5000,temperature:0.6}})});
  const data=await readResponse(response,"Gemini returned an error.");
  const reply=(data?.candidates?.[0]?.content?.parts||[]).filter(p=>typeof p.text==="string").map(p=>p.text).join("\n");
  if(!reply.trim())throw new Error("Gemini returned an empty response."); return reply;
