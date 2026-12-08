@@ -10,8 +10,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Check serverless API syntax
@@ -23,10 +23,33 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           python - <<'PY'
+          from html.parser import HTMLParser
           from pathlib import Path
-          import re
-          html = Path("chat.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.I | re.S)
+
+          class InlineScriptParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.scripts = []
+                  self.current = None
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      has_src = any(name.lower() == "src" for name, _ in attrs)
+                      self.current = [] if not has_src else None
+                      if self.current is not None:
+                          self.scripts.append(self.current)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script":
+                      self.current = None
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+
+          parser = InlineScriptParser()
+          parser.feed(Path("chat.html").read_text(encoding="utf-8"))
+          scripts = ["".join(parts) for parts in parser.scripts]
           if not scripts:
               raise SystemExit("No inline scripts found in chat.html")
           for index, script in enumerate(scripts):
