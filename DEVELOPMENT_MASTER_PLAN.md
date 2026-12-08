@@ -28,7 +28,7 @@ This is the portfolio-level source of truth for product direction, current imple
 | Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Existing 3D game and gameplay systems. PR #1 remains open and is not mergeable against current main. Reconcile before merging or duplicating. |
 | Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, buy/sell, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer are documented as implemented. |
 | Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Original game remains in index.html. Latest uploaded source, Krillion (3).html, was compared with the repository and found identical after line-ending normalization. |
-| ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | C#/.NET scanning core has cancellable inventory scanning, progress, file metadata, error reporting, reparse-point skipping, and largest-file queries. Compilation and automated tests were not verified in the connector environment. |
+| ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only .NET inventory scan plus in-memory folder aggregation with direct and descendant file/byte totals. Build and automated tests remain unverified. |
 | Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner foundation is in draft PR #1. GitHub Actions CI passed on December 7, 2026; browser review is still pending. No live provider or external tool execution exists. |
 | World-Trace | [Jdog0924/World-Trace](https://github.com/Jdog0924/World-Trace) | Product definition | Repository currently contains product direction and data-integrity requirements. Globe application and infrastructure datasets are not yet implemented. |
 
@@ -98,7 +98,7 @@ A major long-term differentiator: a dedicated coding workspace with repository u
 **Purpose:** A Windows-first C#/.NET storage intelligence and safe cleanup application.
 
 ### Implemented foundation
-The initial core includes cancellable filesystem inventory scans, progress reporting, file paths/sizes/modification dates, permission and filesystem error reporting, reparse-point skipping, and largest-file queries. No files are deleted or modified.
+The core includes cancellable filesystem inventory scans, progress reporting, file paths/sizes/modification dates, permission and filesystem error reporting, reparse-point skipping, largest-file queries, and in-memory folder aggregation with direct and descendant totals scoped to selected roots. No files are deleted or modified. The new aggregation code has been reviewed from the committed source but not compiled or runtime-tested.
 
 ### Next priorities
 - Add folder aggregation and automated tests.
@@ -173,3 +173,13 @@ Before each development session:
 10. Update this plan with verified results, limitations, and next priorities.
 
 Do not mark work complete merely because it was discussed, coded, or committed. Record its actual validation level.
+
+
+### December 8, 2026
+- ClearSpace: added `StorageFolderAggregator` and `StorageFolderSummary` in `src/ClearSpace.Core/StorageFolderAggregator.cs`. The aggregator computes direct and recursive file counts and byte totals from an existing scan result, initializes selected roots even when empty, scopes aggregation to the most specific selected root, and performs no filesystem writes or deletion. Updated README roadmap and implementation notes.
+- ClearSpace commits: [b294f2d](https://github.com/Jdog0924/ClearSpace/commit/b294f2db3560414c05af455f6ac035ffc913b002) and [a6aa621](https://github.com/Jdog0924/ClearSpace/commit/a6aa621443b2160df378582d7c82f614d6480f25). Source was fetched back from GitHub for review. No .NET SDK/build/test execution was available through the GitHub connector; compilation and runtime behavior remain unverified.
+- SuttonAI: rechecked main at `6497a0a` and confirmed the provider-checks workflow for merged provider work `daf4d7e` remains successful. Live provider calls and Vercel secret configuration remain unverified. Older UI redesign PRs #2 and #5 are still separate open work and must be reconciled against the current main before any merge.
+- Leaf Picking Up Game: PR #1 remains open, unmerged, and reported not mergeable. Its diff contains movement direction, camera, character animation, and HUD changes; it was not merged because preview/gameplay validation is still required and current main has moved beyond the PR base.
+- Nexus AI: PR #1 remains a draft. Its CI workflow completed successfully (run #1), but browser review remains outstanding. The current slice is a local editor and mock simulation only, not a live provider or tool runtime.
+- Krillion: latest Library source `Krillion (3).html` remains the December 7 baseline and was previously confirmed equivalent to repository `index.html` after line-ending normalization. No re-import or unrelated replacement was made.
+- Day Trading Game and World-Trace: inspected current repository history and product direction; no changes made because the next work requires deeper cohesive implementation rather than a cosmetic or unvalidated edit.
