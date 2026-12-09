@@ -2,7 +2,7 @@
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 7, 2026  
+**Last reviewed:** December 9, 2026  
 **Scope:** The seven confirmed repositories listed below. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
@@ -28,7 +28,7 @@ This is the portfolio-level source of truth for product direction, current imple
 | Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Existing 3D game and gameplay systems. PR #1 remains open and is not mergeable against current main. Reconcile before merging or duplicating. |
 | Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, buy/sell, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer are documented as implemented. |
 | Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Original game remains in index.html. Latest uploaded source, Krillion (3).html, was compared with the repository and found identical after line-ending normalization. |
-| ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only .NET inventory scan plus in-memory folder aggregation with direct and descendant file/byte totals. Build and automated tests remain unverified. |
+| ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only .NET inventory scan and folder aggregation; a dependency-free test harness and GitHub Actions validation workflow have been added. First CI run pending. |
 | Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner foundation is in draft PR #1. GitHub Actions CI passed on December 7, 2026; browser review is still pending. No live provider or external tool execution exists. |
 | World-Trace | [Jdog0924/World-Trace](https://github.com/Jdog0924/World-Trace) | Product definition | Repository currently contains product direction and data-integrity requirements. Globe application and infrastructure datasets are not yet implemented. |
 
@@ -101,7 +101,7 @@ A major long-term differentiator: a dedicated coding workspace with repository u
 The core includes cancellable filesystem inventory scans, progress reporting, file paths/sizes/modification dates, permission and filesystem error reporting, reparse-point skipping, largest-file queries, and in-memory folder aggregation with direct and descendant totals scoped to selected roots. No files are deleted or modified. The new aggregation code has been reviewed from the committed source but not compiled or runtime-tested.
 
 ### Next priorities
-- Add folder aggregation and automated tests.
+- Confirm the new hosted build/test workflow passes and add edge-case coverage.
 - Add duplicate detection using file hashes, with careful resource limits.
 - Add conservative temporary-file classification and review-first cleanup previews.
 - Later build storage visualization, filtering, reports, and a professional Windows interface.
@@ -186,3 +186,12 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 
 
 - SuttonAI December 8: corrected the Gemini response label in `api/chat.js` (commit [6af57b6](https://github.com/Jdog0924/SuttonAI/commit/6af57b60c166048122735505fd13ebcb40762862)). The configured model ID `gemini-3.8-flash` is listed as generally available in current Google Cloud documentation; no live provider request or credential check was performed. [Google model reference](https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-flash).
+
+
+### December 9, 2026
+- ClearSpace: added a dependency-free test harness at `tests/ClearSpace.Core.Tests/` covering recursive and direct folder totals, empty selected roots, sibling-path boundary handling, real temporary-directory scanning/progress, and cancellation. The test fixture cleans up only its own uniquely named temporary directory.
+- ClearSpace: added `.github/workflows/clearspace-validation.yml` to build the .NET 8 core and run the test harness on pushes and pull requests to main. Added README instructions and marked the workflow/test harness as implemented, not passed.
+- ClearSpace commits: [8aed75c](https://github.com/Jdog0924/ClearSpace/commit/8aed75c19d669c9ecb92f2f72174359277327e62), [9f51f56](https://github.com/Jdog0924/ClearSpace/commit/9f51f56e743d9b11119fa5f18b9ee13d43b347d5), [e8faca6](https://github.com/Jdog0924/ClearSpace/commit/e8faca6eba5e8c9b37d9506abf5667a16a8b3d0c), and [README update](https://github.com/Jdog0924/ClearSpace/commit/06471394535248e7d49503ff82e2768fe8f9c32d).
+- Validation: fetched and reviewed the existing scanner, models, aggregator, new test project, workflow, and README. The GitHub Actions workflow had not returned a run at the time of this record. The available GitHub connector cannot execute `dotnet build` or `dotnet run` locally, so compilation and test outcomes remain pending.
+- Portfolio audit: confirmed all seven approved repositories still exist under Jdog0924. Leaf Game PR #1 remains open, unmerged, and not mergeable; its changes still require reconciliation and in-browser testing. SuttonAI redesign PRs #1, #2, and #5 remain open; their work must be compared against main before any merge. Nexus-AI PR #1 remains an explicitly simulation-only draft. No new work was committed to SuttonAI, Leaf Game, Day Trading Game, Krillion, Nexus-AI, or World-Trace today.
+- FindMe / WhereAmI remains a pending consent-based idea only. No repository or implementation was created.
