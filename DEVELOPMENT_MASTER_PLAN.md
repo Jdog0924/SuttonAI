@@ -2,7 +2,7 @@
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 9, 2026  
+**Last reviewed:** December 12, 2026  
 **Scope:** The seven confirmed repositories listed below. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
@@ -219,3 +219,17 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 - Achievement sprint: authenticated login confirmed as Jdog0924. Pull Shark is already earned per the user's confirmation. The profile connector does not expose achievement badges, so no additional badge state could be verified. No badge-farming activity was created.
 - No application-code changes were committed in this audit. This was deliberate: the main outstanding work requires either browser/runtime validation or a cohesive feature implementation, and the available connector can inspect and edit repository files but cannot run the projects locally or interactively verify their gameplay.
 - FindMe / WhereAmI remains a pending consent-based concept only. No repository was created.
+
+
+### December 12, 2026
+- Portfolio audit: confirmed all seven approved repositories remain present under Jdog0924 and reviewed recent commits across all seven. FindMe / WhereAmI remains a pending idea only; no repository was created.
+- Day Trading Game: implemented simulated limit buy/sell orders in `index.html`. Limit orders reserve the required virtual cash or shares, appear in an open-orders panel, can be cancelled, and are checked against simulated prices on each quote update. Eligible orders fill at the simulated quote and enter recent activity with their order type. Existing saved accounts are migrated with an empty pending-order list; reset clears pending orders. Updated README feature/roadmap notes.
+- Day Trading Game commits: [8d6cb51](https://github.com/Jdog0924/Day-Trading-Game/commit/8d6cb5172be2c3682e508c5690a8a8736153b5416088757ece432b52cb4cc8fe), [448dd47](https://github.com/Jdog0924/Day-Trading-Game/commit/448dd47540038e9062e4e6a602b672f782da26866d81180d57c4fb285f8abf5a), and [433f30c](https://github.com/Jdog0924/Day-Trading-Game/commit/433f30c63038f9600e07e57be1a4aaea466f80c0a98aad1f94b49fc6e9c66037). The updated inline JavaScript was fetched back from GitHub and passed a JavaScript syntax parse. No browser interaction or end-to-end runtime test was available, so fill/reservation behavior still needs manual browser verification. A pre-existing malformed quote in the activity renderer was corrected as part of making the new order type visible.
+- SuttonAI: current main and open redesign PRs were rechecked. Multi-provider main work and research remain merged; PRs #1, #2, and #5 remain open drafts/old work and were not merged. Live provider calls and Vercel credential state remain unverified.
+- Leaf Picking Up Game: PR #1 remains open. Its movement/animation/HUD changes were reviewed; it was not merged because current branch reconciliation and interactive gameplay validation remain outstanding.
+- Krillion: current repository retains the December 7 original source baseline; no replacement was made.
+- ClearSpace: latest recorded .NET 8 core build and five test checks passed in hosted GitHub Actions on December 11. This is not Windows desktop/runtime validation; the desktop UI remains unimplemented.
+- Nexus-AI: PR #1 remains a draft simulation-only agent-builder foundation. Its earlier hosted CI pass does not verify browser behavior or real provider/tool execution.
+- World-Trace: repository still contains product direction and provenance/contribution guidance only. No interactive globe or sourced infrastructure dataset has been added.
+- Achievement sprint: Pull Shark is already earned. The GitHub profile connector does not expose achievement badges, so no additional achievement status could be verified. No artificial activity or unsafe merges were used.
+- No code changes were made to SuttonAI, Leaf Picking Up Game, Krillion, ClearSpace, Nexus-AI, or World-Trace during this run.
