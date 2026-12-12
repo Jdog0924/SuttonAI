@@ -26,7 +26,7 @@ This is the portfolio-level source of truth for product direction, current imple
 |---|---|---|---|
 | SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Flagship web AI platform. Multi-provider chat adapters, model selection, provider status checks, Auto fallback, mocked adapter tests, and a validation workflow were merged into main in PR #6. The provider-checks GitHub Actions workflow completed successfully for merge commit daf4d7e on December 7, 2026. Live provider calls and Vercel credential configuration remain unverified. |
 | Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Existing 3D game and gameplay systems. PR #1 remains open and is not mergeable against current main. Reconcile before merging or duplicating. |
-| Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, buy/sell, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer are documented as implemented. |
+| Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, market and limit buy/sell orders, reserved cash/shares for pending orders, cancellation, simulated limit fills, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer. JavaScript syntax was checked after the December 12 limit-order update; browser behavior remains unverified. |
 | Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Original game remains in index.html. Latest uploaded source, Krillion (3).html, was compared with the repository and found identical after line-ending normalization. |
 | ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only .NET inventory scan and folder aggregation; a dependency-free test harness and GitHub Actions validation workflow have been added. First CI run pending. |
 | Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner foundation is in draft PR #1. GitHub Actions CI passed on December 7, 2026; browser review is still pending. No live provider or external tool execution exists. |
@@ -75,7 +75,7 @@ A major long-term differentiator: a dedicated coding workspace with repository u
 - Simulated stock prices, watchlist, buy/sell orders, portfolio value and returns, average cost, unrealized P/L, browser-local persistence, responsive layout, and simulation disclaimer.
 
 ### Next priorities
-- Order types, risk controls, transaction history, historical chart ranges, portfolio analytics, market sessions/events, challenges, and progression.
+- Stop orders and additional risk controls, transaction export, richer historical chart ranges, portfolio analytics, market sessions/events, challenges, and progression.
 - Consider short selling or options only as clearly labeled simulations with appropriate risk explanations.
 - Clearly distinguish simulated data from any future live market information.
 
