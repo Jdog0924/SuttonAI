@@ -1,9 +1,9 @@
-# Seven-Project Development Master Plan
+# Eight-Project Development Master Plan
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
 **Last reviewed:** December 13, 2026  
-**Scope:** The seven confirmed repositories listed below. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
+**Scope:** The eight active repositories listed below, including Kindred-Dating-App. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
 
@@ -19,6 +19,7 @@ This is the portfolio-level source of truth for product direction, current imple
 - No paid services or hosting purchases without explicit permission.
 - Launch projects independently when each is stable and demonstrably useful. Do not wait for all seven to be complete.
 - The supported recurring workflow is one daily flexible scheduled automation, not continuous background development. Report only work actually completed.
+- Aim for a working, clickable, demonstrable experience for every project where the platform technology makes that practical. Native desktop projects should become usable desktop applications rather than superficial websites. Do not describe a front-end prototype as a production service.
 
 ## Portfolio snapshot
 
@@ -31,6 +32,7 @@ This is the portfolio-level source of truth for product direction, current imple
 | ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only .NET inventory scan and folder aggregation; a dependency-free test harness and GitHub Actions validation workflow have been added. First CI run pending. |
 | Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner foundation is in draft PR #1. GitHub Actions CI passed on December 7, 2026; browser review is still pending. No live provider or external tool execution exists. |
 | World-Trace | [Jdog0924/World-Trace](https://github.com/Jdog0924/World-Trace) | Product definition | Repository currently contains product direction and data-integrity requirements. Globe application and infrastructure datasets are not yet implemented. |
+| Kindred | [Jdog0924/Kindred-Dating-App](https://github.com/Jdog0924/Kindred-Dating-App) | Clickable browser prototype | Responsive front-end with sample-profile discovery, likes/passes/undo, mutual matches, local-only messaging, profile/preferences, safety information, and illustrative owner dashboards. Repository metadata lists `https://kindred-josiah25.vercel.app` as its homepage; live deployment was not verified in this audit. No production accounts, backend, real messaging, moderation, verification, or payments are connected. |
 
 ## 1. SuttonAI
 
@@ -129,6 +131,22 @@ Draft PR #1, [Build the first Nexus agent workspace](https://github.com/Jdog0924
 - Add a provider abstraction with user-supplied credentials kept out of source control.
 - Implement approval-gated tools, observable run traces, budgets, timeouts, and sandbox boundaries.
 - Add explicit multi-agent handoffs only after the single-agent execution path is reliable.
+
+## 8. Kindred
+
+**Purpose:** An inclusive dating experience designed with transgender adults in mind, centered on thoughtful discovery, identity, privacy, boundaries, and meaningful connection.
+
+### Current clickable prototype
+- Responsive browser application with a Discover screen, sample profiles, age/distance filters, like/pass/undo, mutual-match simulation, likes and matches lists, local sample conversations, editable local profile, privacy preferences, and safety information.
+- Owner-facing profile, performance, profit, and subscription preview screens are illustrative product-planning interfaces, not live analytics or financial records.
+- Current repository: [Jdog0924/Kindred-Dating-App](https://github.com/Jdog0924/Kindred-Dating-App). Repository homepage metadata lists [kindred-josiah25.vercel.app](https://kindred-josiah25.vercel.app); the deployment was not verified during this review.
+- README explicitly states that the current build is front-end-only. Sample profiles and interactions use browser storage. There is no production account system, backend, cross-device sync, real user-to-user messaging, identity-verification provider, payment processor, or live moderation service. Do not enter real personal or sensitive information into this prototype.
+
+### Next priorities
+- Verify the deployed site and test all screens and interactions on desktop and mobile.
+- Improve profile editing and preference persistence, accessibility, empty states, keyboard support, and data-reset behavior.
+- Add repeatable automated checks for profile/filter/match/message state and safe rendering.
+- Plan a secure backend only as a separately reviewed milestone. Real launch requires secure authentication, age assurance, consent and privacy workflows, reporting/blocking, trained moderation, incident response, secure messaging, payment compliance, accessibility testing, and legal review. Do not create a fake production backend or collect real sensitive user data in the prototype.
 
 ## 7. World-Trace
 
@@ -245,5 +263,12 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 - ClearSpace: no source changes today. Previously passing .NET 8 CI remains the latest recorded validation; Windows desktop UI and Windows runtime testing are still outstanding.
 - Nexus AI: PR #1 remains a draft and mergeable, but its latest base/head workflow state was not confirmed in this run. It remains a local editor and mock-runner foundation only, not a live provider/tool runtime. No browser test or real execution was performed.
 - World-Trace: no source changes today. Main still contains product direction and data-integrity guidance, not an interactive globe or verified infrastructure dataset.
-- A separate `Kindred-Dating-App` repository is now visible on the account. It is outside this seven-repository program and is not FindMe / WhereAmI. Keep its work separate rather than silently adding it to this portfolio scope.
+- Kindred-Dating-App is now formally included as the eighth active project. Its current browser prototype and limitations are documented in section 8. It is not FindMe / WhereAmI.
 - FindMe / WhereAmI remains a pending consent-based idea only. No repository or implementation was created.
+
+
+### December 13, 2026, eight-project scope update
+- User explicitly expanded the active portfolio from seven to eight projects and asked for genuinely clickable, demonstrable applications wherever appropriate. Kindred-Dating-App is now the eighth active repository. FindMe / WhereAmI remains separate and pending.
+- Verified that [Jdog0924/Kindred-Dating-App](https://github.com/Jdog0924/Kindred-Dating-App) exists on main, has no open pull requests, and contains `index.html`, `styles.css`, `app.js`, and a README. Its README confirms that the experience is a browser-only prototype with local sample data and browser storage, not a live service. The repository homepage metadata lists `https://kindred-josiah25.vercel.app`, but live deployment and interactive browser behavior were not verified during this audit.
+- Kindred has already received substantial UI work in its recent commit history, including mobile navigation, responsive scrolling, and owner dashboard/profile navigation. Avoid repeating those changes. Next focus: verify the deployed experience, improve profile and preference persistence, add reliable behavior tests, and plan secure production infrastructure only as a separately reviewed milestone.
+- Portfolio target clarified: deliver working, clickable demos for browser projects and usable native desktop software for projects such as ClearSpace. Do not substitute decorative mockups for working behavior, and do not describe a local-only prototype as a production service.
