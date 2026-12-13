@@ -52,3 +52,8 @@ The project uses ES modules and Vercel serverless API routes. Use the Vercel CLI
 npm install
 npx vercel dev
 ```
+## Community Contributions
+
+SuttonAI is an evolving AI workspace. 
+Community contributions help improve its usability, 
+features, and overall experience.
