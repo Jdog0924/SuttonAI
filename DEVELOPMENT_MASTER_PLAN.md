@@ -2,7 +2,7 @@
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 12, 2026  
+**Last reviewed:** December 13, 2026  
 **Scope:** The seven confirmed repositories listed below. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
@@ -233,3 +233,17 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 - World-Trace: repository still contains product direction and provenance/contribution guidance only. No interactive globe or sourced infrastructure dataset has been added.
 - Achievement sprint: Pull Shark is already earned. The GitHub profile connector does not expose achievement badges, so no additional achievement status could be verified. No artificial activity or unsafe merges were used.
 - No code changes were made to SuttonAI, Leaf Picking Up Game, Krillion, ClearSpace, Nexus-AI, or World-Trace during this run.
+
+
+### December 13, 2026
+- Portfolio audit: confirmed the seven program repositories remain present under Jdog0924. Recent commit history, open PRs, and relevant source/README files were checked. The authenticated profile connector still does not expose achievement badges; Pull Shark remains the only badge state confirmed by the user. No new achievement was verified.
+- Day Trading Game: added a one-click CSV export for the complete completed-trade history in `index.html`. The export includes date, time, ticker, side, share quantity, execution price, total value, and order type, with CSV quoting and UTF-8 BOM for spreadsheet compatibility. Updated README feature documentation. Commits: [4c4c484](https://github.com/Jdog0924/Day-Trading-Game/commit/4c4c4842b800e49e345d26fd25726dd009bdbc75a0f8b1f1419c69c0bb699544), [61f234d](https://github.com/Jdog0924/Day-Trading-Game/commit/61f234d3b72ca821381b8b61c084aa384901ddd247eccddd892ea102c0237c01), and [843f154](https://github.com/Jdog0924/Day-Trading-Game/commit/843f15401f1b9eda0df12f935470eeab387b44b1c4a0023ff3c259987f3eddde). The changed source was fetched back and the export function reviewed. No browser download or spreadsheet import test was available; verify CSV behavior in a browser before treating it as runtime-tested.
+- SuttonAI: latest main commit is [53409c2](https://github.com/Jdog0924/SuttonAI/commit/53409c2b7c7ac286624a736e313a8c6e4f23f1f1). The provider-checks workflow for that commit completed successfully (run [48978868309](https://github.com/Jdog0924/SuttonAI/actions/runs/48978868309)). Live provider calls and Vercel credential state remain unverified. Older redesign PRs #1, #2, and #5 remain open drafts and are not mergeable; no stale redesign was merged.
+- Leaf Picking Up Game: PR #1 remains open and non-mergeable. Its 12-commit, three-file change still needs reconciliation with current main and browser gameplay testing. It was not merged or duplicated.
+- Day Trading Game: no hosted workflow run was returned for the new commits. CSV export is committed, but no browser interaction test was available.
+- Krillion: original `index.html` remains 291 KB and matches the latest December 7 user upload after prior line-ending normalization. No unnecessary re-import or content replacement was made.
+- ClearSpace: no source changes today. Previously passing .NET 8 CI remains the latest recorded validation; Windows desktop UI and Windows runtime testing are still outstanding.
+- Nexus AI: PR #1 remains a draft and mergeable, but its latest base/head workflow state was not confirmed in this run. It remains a local editor and mock-runner foundation only, not a live provider/tool runtime. No browser test or real execution was performed.
+- World-Trace: no source changes today. Main still contains product direction and data-integrity guidance, not an interactive globe or verified infrastructure dataset.
+- A separate `Kindred-Dating-App` repository is now visible on the account. It is outside this seven-repository program and is not FindMe / WhereAmI. Keep its work separate rather than silently adding it to this portfolio scope.
+- FindMe / WhereAmI remains a pending consent-based idea only. No repository or implementation was created.
