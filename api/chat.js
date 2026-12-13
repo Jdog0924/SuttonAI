@@ -19,7 +19,7 @@ const MODELS = {
 const PROVIDER_KEYS = {
  groq:()=>Boolean(process.env.GROQ_API_KEY),openai:()=>Boolean(process.env.OPENAI_API_KEY),
  nvidia:()=>Boolean(process.env.NVIDIA_API_KEY),
- cloudflare:()=>Boolean(process.env.CLOUDFLARE_API_TOKEN&&process.env.CLOUDFLARE_ACCOUNT_ID),
+ cloudflare:()=>Boolean(process.env.CLOUDFLARE_API_TOKEN?.trim()&&process.env.CLOUDFLARE_ACCOUNT_ID?.trim()),
  openrouter:()=>Boolean(process.env.OPENROUTER_API_KEY),gemini:()=>Boolean(process.env.GEMINI_API_KEY),
  anthropic:()=>Boolean(process.env.ANTHROPIC_API_KEY)
 };
@@ -69,7 +69,7 @@ async function runProvider(c,messages,system,hasImage=false){
  if(p==="groq")return callCompatible({key:process.env.GROQ_API_KEY,base:"https://api.groq.com/openai/v1",model:hasImage?(process.env.VISION_MODEL||"qwen/qwen3.8-27b"):c.model,messages,system});
  if(p==="openai")return callCompatible({key:process.env.OPENAI_API_KEY,base:"https://api.openai.com/v1",model:c.model,messages,system});
  if(p==="nvidia")return callCompatible({key:process.env.NVIDIA_API_KEY,base:"https://integrate.api.nvidia.com/v1",model:c.model,messages,system});
- if(p==="cloudflare")return callCompatible({key:process.env.CLOUDFLARE_API_TOKEN,base:"https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID)+"/ai/v1",model:c.model,messages,system});
+ if(p==="cloudflare")return callCompatible({key:process.env.CLOUDFLARE_API_TOKEN.trim(),base:"https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID.trim())+"/ai/v1",model:c.model,messages,system});
  if(p==="openrouter")return callCompatible({key:process.env.OPENROUTER_API_KEY,base:"https://openrouter.ai/api/v1",model:c.model,messages,system,headers:{"X-Title":"Sutton AI"}});
  if(p==="gemini")return callGemini({key:process.env.GEMINI_API_KEY,model:c.model,messages,system});
  if(p==="anthropic")return callAnthropic({key:process.env.ANTHROPIC_API_KEY,model:c.model,messages,system});
