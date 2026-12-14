@@ -2,7 +2,7 @@
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 13, 2026  
+**Last reviewed:** December 14, 2026  
 **Scope:** The eight active repositories listed below, including Kindred-Dating-App. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
@@ -284,3 +284,17 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 - Added package.json, tests/profile-persistence.test.js, and .github/workflows/quality.yml. The Kindred checks workflow passed on PR run [49154735527](https://github.com/Jdog0924/Kindred-Dating-App/actions/runs/49154735527). A mocked browser-state check also passed for legacy profile restoration, initials, visibility, blur, age/distance controls, and storage round-trip.
 - Browser interaction and the Vercel deployment were not verified. Kindred remains a front-end sample-data prototype, not a real dating service. Do not imply that local visibility settings affect other users until a secure backend exists.
 - SuttonAI's older failed provider-check notifications #1 and #2 are historical. Current main-branch provider-check runs on December 13 completed successfully, including run [49154594875](https://github.com/Jdog0924/SuttonAI/actions/runs/49154594875). The open SuttonAI redesign PRs #1, #2, and #5 remain drafts; Leaf-Picking-Up-Game PR #1 remains open; Nexus-AI PR #1 remains a draft. Do not merge these without reconciliation and appropriate validation.
+
+
+## Development record — December 14, 2026
+
+### SuttonAI light-theme milestone in review
+- Opened [PR #9](https://github.com/Jdog0924/SuttonAI/pull/9), branch `ui/light-default-white-black`.
+- Updated `index.html` (public landing page), `chat.html` (normal assistant interface), and `studio.html` (development workspace) to use white backgrounds, near-black text, and restrained gray surfaces/borders.
+- The changes are CSS-only and do not alter provider routing, chat requests, saved conversations, or credentials.
+- Source diff was reviewed. The existing provider-check workflow validates API syntax, inline chat JavaScript syntax, and provider adapter tests, but does not visually test the landing page or studio workspace. Browser visual verification remains outstanding. Do not merge or claim deployment success until PR checks and an appropriate review are complete.
+
+### Portfolio inspection
+- Reconfirmed all eight active repositories: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, World-Trace, and Kindred-Dating-App.
+- Leaf game PR #1 remains open. Nexus-AI PR #1 remains a draft. Kindred PR #1 is merged and the latest main commit is the profile/preferences persistence update.
+- FindMe / WhereAmI remains a separate pending concept with no repository and no implementation authorization.
