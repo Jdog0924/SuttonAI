@@ -288,11 +288,11 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 
 ## Development record — December 14, 2026
 
-### SuttonAI light-theme milestone in review
-- Opened [PR #9](https://github.com/Jdog0924/SuttonAI/pull/9), branch `ui/light-default-white-black`.
+### SuttonAI light-theme milestone merged
+- Completed and merged [PR #9](https://github.com/Jdog0924/SuttonAI/pull/9) from branch `ui/light-default-white-black` as squash commit `4a433d379c7b04c405968fa7db0800a535e3f6b0`.
 - Updated `index.html` (public landing page), `chat.html` (normal assistant interface), and `studio.html` (development workspace) to use white backgrounds, near-black text, and restrained gray surfaces/borders.
 - The changes are CSS-only and do not alter provider routing, chat requests, saved conversations, or credentials.
-- Source diff was reviewed. The existing provider-check workflow validates API syntax, inline chat JavaScript syntax, and provider adapter tests, but does not visually test the landing page or studio workspace. Browser visual verification remains outstanding. Do not merge or claim deployment success until PR checks and an appropriate review are complete.
+- Source diff was reviewed. The provider-check workflow passed on the PR (`validate` job succeeded); Vercel and Netlify deployment-preview status checks both reported success. The workflow validates API syntax, inline chat JavaScript syntax, and provider adapter tests, but does not visually test the landing page or studio workspace. Browser visual verification remains outstanding; deployment status success is not the same as a manual visual review.
 
 ### Portfolio inspection
 - Reconfirmed all eight active repositories: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, World-Trace, and Kindred-Dating-App.
