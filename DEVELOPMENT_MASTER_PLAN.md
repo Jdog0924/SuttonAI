@@ -2,7 +2,7 @@
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 14, 2026  
+**Last reviewed:** December 15, 2026  
 **Scope:** The eight active repositories listed below, including Kindred-Dating-App. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
@@ -55,7 +55,7 @@ A major long-term differentiator: a dedicated coding workspace with repository u
 - Image input remains supported for Groq vision, OpenAI, OpenRouter, Gemini, and Anthropic. Cloudflare Workers AI image generation remains on the existing image endpoint.
 - Mocked provider adapter tests and a GitHub Actions validation workflow are included. The committed test workflow completed successfully for merge commit `daf4d7e` on December 7, 2026. Earlier local mocked smoke checks also passed for all seven adapters, Auto fallback, missing-key behavior, and status-endpoint secret safety.
 - Live provider calls and Vercel credential configuration have not been verified. On December 8, a source audit found the Gemini adapter's configured default ID was `gemini-3.8-flash` while the response label incorrectly said Gemini 2.5 Flash. The response label was corrected to Gemini 3.8 Flash; the model ID is confirmed in current Google Cloud documentation. No live call was performed. Required user-managed variables for newly added providers: `NVIDIA_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `OPENROUTER_API_KEY`, and `GEMINI_API_KEY`. Existing supported variables remain `GROQ_API_KEY`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY`. Never create, expose, commit, or change secrets or deployment settings.
-- Next: verify model IDs and provider API compatibility against current official documentation, check configured-provider status after deployment, and run live requests only when user-managed credentials are present. Continue Sutton Code and broader platform work without destabilizing the chat experience.
+- Next: verify model IDs and provider API compatibility against current official documentation, check configured-provider status after deployment, and run live requests only when user-managed credentials are present. Continue Sutton Code and broader platform work without destabilizing the chat experience. On December 15, a follow-up light-theme polish removed remaining dark editor/prompt surfaces, changed the code-block panel to a light surface, normalized incognito styling to the light palette, and improved landing-page preview contrast. These are committed to main; hosted validation and browser visual review are pending.
 - Avoid unnecessary rewrites. SuttonAI is the most developed product and should receive deliberate, low-risk improvements.
 
 ## 2. Leaf Picking Up Game
@@ -298,3 +298,10 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 - Reconfirmed all eight active repositories: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, World-Trace, and Kindred-Dating-App.
 - Leaf game PR #1 remains open. Nexus-AI PR #1 remains a draft. Kindred PR #1 is merged and the latest main commit is the profile/preferences persistence update.
 - FindMe / WhereAmI remains a separate pending concept with no repository and no implementation authorization.
+
+
+## Development log
+
+### December 15, 2026
+- SuttonAI: completed a second light-theme polish pass across `index.html`, `chat.html`, and `studio.html`. Removed remaining hard-coded dark editor and prompt backgrounds, made code blocks light, aligned incognito surfaces with the light palette, and improved landing-page preview contrast. Commits: `2085427`, `34bee12`, `a95459a`. Hosted workflow and browser visual verification pending at time of record.
+- Portfolio review: confirmed eight active repositories, including Kindred-Dating-App. FindMe / WhereAmI remains a separate pending idea with no repository. Existing open PRs were reviewed; no PR was merged during this session.
