@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .user .bub{background:var(--bub);padding:10px 18px;border-radius:22px}
 .cp{font-size:12px;color:var(--mut);margin-top:6px}
 .cp:hover{color:var(--text)}
-pre{background:#0d0d0d;color:#eee;padding:14px;border-radius:12px;overflow-x:auto;white-space:pre;font-size:14px}
+pre{background:#f3f3f3;color:#171717;padding:14px;border-radius:12px;overflow-x:auto;white-space:pre;font-size:14px}
 code{background:var(--bub);padding:1px 6px;border-radius:6px;font-size:.9em}
 pre code{background:none;padding:0}
 #hero{text-align:center;margin-top:10vh}
@@ -105,14 +105,14 @@ textarea{line-height:24px;padding:7px 4px}
 .gen a.cp{display:inline-block;text-decoration:none}
 .ph{width:min(100%,320px);aspect-ratio:1;border-radius:14px;background:linear-gradient(110deg,var(--card) 30%,var(--bub) 50%,var(--card) 70%);background-size:200% 100%;animation:sh 1.4s linear infinite;display:grid;place-items:center;color:var(--mut);font-size:14px}
 @keyframes sh{to{background-position:-200% 0}}
-#incbar{display:none;text-align:center;font-size:13px;padding:8px 14px;background:#25362a;color:#c5ddc9;border-bottom:1px solid #43306b}
+#incbar{display:none;text-align:center;font-size:13px;padding:8px 14px;background:#f3f3f3;color:#333;border-bottom:1px solid var(--line)}
 body.incog #incbar{display:block}
-body.incog #side{background:#120d1f}
+body.incog #side{background:var(--side)}
 #incb{gap:8px}
-body.incog #incb{background:#25362a;color:#c5ddc9}
+body.incog #incb{background:#eeeeee;color:#222}
 
 /* Sutton AI workspace controls */
-.modelbar{max-width:760px;margin:0 auto 9px;display:flex;align-items:center;gap:8px;padding:0 4px}.modelbar select{appearance:none;background:#242a27;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 28px 7px 10px;font:12px inherit;outline:none;max-width:190px}.modelbar select:focus{border-color:#6b9b7a}.modelbar label{font-size:11px;color:var(--mut)}.modelbar .hint{margin-left:auto;font-size:11px;color:var(--mut)}.provider-tag{display:inline-block;color:#9bb9a2;font-size:11px;margin:4px 8px 0 0}.source-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}.source-list a{color:#a9c8ae;font-size:12px;text-decoration:none}.source-list a:hover{text-decoration:underline}.msg-actions{display:flex;align-items:center;gap:12px;margin-top:5px}.msg-actions .cp{margin:0}.msg-actions button{font-size:11px;color:var(--mut);padding:3px 0}.msg-actions button:hover{color:var(--text)}
+.modelbar{max-width:760px;margin:0 auto 9px;display:flex;align-items:center;gap:8px;padding:0 4px}.modelbar select{appearance:none;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 28px 7px 10px;font:12px inherit;outline:none;max-width:190px}.modelbar select:focus{border-color:#888}.modelbar label{font-size:11px;color:var(--mut)}.modelbar .hint{margin-left:auto;font-size:11px;color:var(--mut)}.provider-tag{display:inline-block;color:#9bb9a2;font-size:11px;margin:4px 8px 0 0}.source-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}.source-list a{color:#a9c8ae;font-size:12px;text-decoration:none}.source-list a:hover{text-decoration:underline}.msg-actions{display:flex;align-items:center;gap:12px;margin-top:5px}.msg-actions .cp{margin:0}.msg-actions button{font-size:11px;color:var(--mut);padding:3px 0}.msg-actions button:hover{color:var(--text)}
 @media(max-width:560px){.modelbar{gap:6px}.modelbar select{max-width:48%;flex:1}.modelbar .hint{display:none}}
 
 .modelbar select{font:inherit;font-size:12px}
