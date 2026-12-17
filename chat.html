@@ -12,6 +12,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #9fbfa6;outline-offset:3px}
 #side{width:272px;background:var(--side);display:flex;flex-direction:column;padding:12px;gap:6px;flex-shrink:0;transition:transform .25s}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:6px 8px 10px}
 .mark{width:30px;height:30px;border-radius:50%;background:var(--g);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
@@ -391,3 +392,5 @@ render();
 </script>
 </body>
 </html>
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
