@@ -63,7 +63,11 @@ export default async function handler(req, res) {
       ) {
         return res.status(502).json({ error: "The image provider returned an invalid or oversized image." });
       }
-      base64 = normalized;
+      const decoded = Buffer.from(normalized, "base64");
+      if (decoded.byteLength === 0 || decoded.byteLength > MAX_IMAGE_BYTES) {
+        return res.status(502).json({ error: "The image provider returned an invalid or oversized image." });
+      }
+      base64 = decoded.toString("base64");
     } else {
       return res.status(502).json({ error: "The image provider returned an unsupported content type." });
     }
