@@ -152,6 +152,32 @@ textarea{color:#171717}
 .btn2:hover,.mi button:hover{background:#e5e5e5}
 .mark,.av{border-color:#d5d5d5}
 
+
+/* Interactive workspace enhancements */
+#toolsbar{display:flex;align-items:center;gap:8px;max-width:792px;width:calc(100% - 32px);margin:10px auto 0;padding:0 4px;flex-wrap:wrap}
+.toolbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 11px;font-size:12px;color:var(--text);transition:transform .15s,background .15s,border-color .15s}
+.toolbtn:hover{background:var(--bub);transform:translateY(-1px);border-color:#789b80}
+.toolbtn:active{transform:scale(.97)}
+#chatfilter{min-width:110px;flex:1;max-width:240px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--text);font:inherit;font-size:12px;outline:none}
+#chatfilter:focus{border-color:#789b80}
+#quickprompts{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:18px auto 0;max-width:700px}
+.quickprompt{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:7px 12px;font-size:12px;color:var(--mut);transition:all .18s}
+.quickprompt:hover{color:var(--text);border-color:#789b80;background:var(--bub);transform:translateY(-2px)}
+.msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.msg-actions button{font-size:11px;color:var(--mut);border:1px solid transparent;border-radius:7px;padding:4px 8px}
+.msg-actions button:hover{background:var(--card);color:var(--text);border-color:var(--line)}
+#shortcutmodal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:45;padding:16px}
+#shortcutbox{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 70px #0008}
+#shortcutbox h3{margin:0 0 12px}
+.shortcutrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.shortcutrow:last-child{border:0}
+kbd{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font:12px ui-monospace,monospace}
+body.light{--bg:#f7f8f7;--side:#edf0ed;--card:#fff;--bub:#e8ede9;--text:#19221b;--mut:#66736a;--line:#d8e0d9}
+body.light pre{background:#202520;color:#f4f6f4}
+body.light #incbar{background:#eef2ee;color:#333}
+body.light #incb{color:#222}
+@media(max-width:760px){#toolsbar{width:calc(100% - 20px);gap:6px}.toolbtn{padding:6px 8px}#chatfilter{max-width:none;min-width:100px}}
+
 </style>
 </head>
 <body>
@@ -168,6 +194,14 @@ textarea{color:#171717}
 <div id="main">
   <div id="top"><button id="menu">&#9776;</button><span id="title">Sutton AI</span></div>
   <div id="incbar">Incognito chat: nothing here is saved, and memory is off. It disappears when you refresh or leave.</div>
+<div id="toolsbar" aria-label="Chat tools">
+  <input id="chatfilter" type="search" placeholder="Search your chats…" aria-label="Search conversations">
+  <button class="toolbtn" id="exportchat" title="Export this conversation">↧ Export</button>
+  <button class="toolbtn" id="clearchat" title="Clear this conversation">✕ Clear</button>
+  <button class="toolbtn" id="themetoggle" title="Toggle light and dark theme">◐ Theme</button>
+  <button class="toolbtn" id="shortcuts" title="Show keyboard shortcuts">⌘ Shortcuts</button>
+</div>
+
   <div id="chat"><div class="wrap" id="log"></div></div>
   <div id="bar">
     <div id="prev"></div>
@@ -183,6 +217,17 @@ textarea{color:#171717}
   <div class="mrow"><input id="madd" placeholder="Add something to remember"><button class="btn" id="maddb">Add</button></div>
   <div class="mrow"><button class="btn2" id="mclear">Clear all</button><button class="btn2" id="mclose">Close</button></div>
 </div></div>
+<div id="shortcutmodal" role="dialog" aria-modal="true" aria-labelledby="shortcuttitle">
+ <div id="shortcutbox"><h3 id="shortcuttitle">Keyboard shortcuts</h3>
+  <div class="shortcutrow"><span>New chat</span><kbd>Ctrl / ⌘ + Shift + O</kbd></div>
+  <div class="shortcutrow"><span>Focus message box</span><kbd>Ctrl / ⌘ + /</kbd></div>
+  <div class="shortcutrow"><span>Search chats</span><kbd>Ctrl / ⌘ + K</kbd></div>
+  <div class="shortcutrow"><span>Send message</span><kbd>Enter</kbd></div>
+  <div class="shortcutrow"><span>New line</span><kbd>Shift + Enter</kbd></div>
+  <div class="shortcutrow"><span>Close this panel</span><kbd>Esc</kbd></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="toolbtn" id="closeshortcuts">Done</button></div>
+ </div>
+</div>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),log=$("log"),inp=$("in"),send=$("send"),chat=$("chat");
@@ -389,6 +434,51 @@ function setIncog(on){
   toast(on?"Incognito on: chats and memory are not saved":"Incognito off");
 }
 $("incb").onclick=()=>setIncog(!incog);
+
+/* Interactive workspace controls */
+const filterInput=$("chatfilter");
+function filterChatList(){
+ const q=filterInput.value.trim().toLowerCase();
+ document.querySelectorAll("#list .ci").forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(q)?"flex":"none"});
+}
+filterInput.addEventListener("input",filterChatList);
+const originalRenderList=renderList;
+renderList=function(){originalRenderList();filterChatList()};
+function exportConversation(){
+ if(!cur||!cur.msgs.length){toast("There is no conversation to export yet");return}
+ const text=cur.msgs.map(m=>(m.role==="user"?"You":"Sutton AI")+":\n"+m.content).join("\n\n---\n\n");
+ const blob=new Blob([text],{type:"text/markdown;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=(cur.title||"sutton-ai-chat").replace(/[^a-z0-9-_]+/gi,"-").slice(0,48)+".md";
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Conversation exported");
+}
+$("exportchat").onclick=exportConversation;
+$("clearchat").onclick=()=>{
+ if(!cur||!cur.msgs.length){toast("This chat is already empty");return}
+ if(!confirm("Clear all messages in this conversation? This cannot be undone."))return;
+ cur.msgs=[];save();render();toast("Conversation cleared");
+};
+function applyTheme(light){
+ document.body.classList.toggle("light",light);
+ localStorage.setItem("sutton_theme",light?"light":"dark");
+ $("themetoggle").textContent=light?"☾ Dark theme":"☼ Light theme";
+}
+applyTheme(localStorage.getItem("sutton_theme")==="light");
+$("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("light"));
+function openShortcuts(){$("shortcutmodal").style.display="flex"}
+function closeShortcuts(){$("shortcutmodal").style.display="none"}
+$("shortcuts").onclick=openShortcuts;
+$("closeshortcuts").onclick=closeShortcuts;
+$("shortcutmodal").addEventListener("click",e=>{if(e.target.id==="shortcutmodal")closeShortcuts()});
+filterInput.addEventListener("keydown",e=>{if(e.key==="Escape"){filterInput.value="";filterChatList();filterInput.blur()}});
+document.addEventListener("keydown",e=>{
+ const mod=e.ctrlKey||e.metaKey;
+ if(e.key==="Escape"){closeShortcuts();if($("modal").style.display==="flex")$("modal").style.display="none";return}
+ if(mod&&e.key.toLowerCase()==="k"){e.preventDefault();filterInput.focus();filterInput.select()}
+ if(mod&&e.shiftKey&&e.key.toLowerCase()==="o"){e.preventDefault();$("newb").click();inp.focus()}
+ if(mod&&e.key==="/"){e.preventDefault();inp.focus()}
+});
+
 render();
 </script>
 </body>
