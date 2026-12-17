@@ -1,9 +1,9 @@
-# Eight-Project Development Master Plan
+# Seven-Project Development Master Plan
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 15, 2026  
-**Scope:** The eight active repositories listed below, including Kindred-Dating-App. FindMe / WhereAmI is a separate pending idea and is not part of the active repository count.
+**Last reviewed:** December 17, 2026  
+**Scope:** The seven confirmed repositories in this directive: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, and World-Trace. FindMe / WhereAmI remains a pending idea, not an active repository. The separate Kindred-Dating-App repository exists but is outside this seven-project development scope.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
 
@@ -32,7 +32,6 @@ This is the portfolio-level source of truth for product direction, current imple
 | ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only .NET inventory scan and folder aggregation; a dependency-free test harness and GitHub Actions validation workflow have been added. First CI run pending. |
 | Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner foundation is in draft PR #1. GitHub Actions CI passed on December 7, 2026; browser review is still pending. No live provider or external tool execution exists. |
 | World-Trace | [Jdog0924/World-Trace](https://github.com/Jdog0924/World-Trace) | Product definition | Repository currently contains product direction and data-integrity requirements. Globe application and infrastructure datasets are not yet implemented. |
-| Kindred | [Jdog0924/Kindred-Dating-App](https://github.com/Jdog0924/Kindred-Dating-App) | Clickable browser prototype | Responsive front-end with sample-profile discovery, likes/passes/undo, mutual matches, local-only messaging, editable profile/preferences, safety information, and illustrative owner dashboards. PR #1 added profile/preference persistence improvements and dependency-free Node tests; the Kindred checks workflow passed and PR #1 merged on December 13. Repository metadata lists `https://kindred-josiah25.vercel.app` as its homepage; live deployment was not verified. No production accounts, backend, real messaging, moderation, verification, or payments are connected. |
 
 ## 1. SuttonAI
 
@@ -295,12 +294,23 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 - Source diff was reviewed. The provider-check workflow passed on the PR (`validate` job succeeded); Vercel and Netlify deployment-preview status checks both reported success. The workflow validates API syntax, inline chat JavaScript syntax, and provider adapter tests, but does not visually test the landing page or studio workspace. Browser visual verification remains outstanding; deployment status success is not the same as a manual visual review.
 
 ### Portfolio inspection
-- Reconfirmed all eight active repositories: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, World-Trace, and Kindred-Dating-App.
+- Reconfirmed the seven in-scope repositories: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, and World-Trace. The separate Kindred-Dating-App repository is outside this directive's scope.
 - Leaf game PR #1 remains open. Nexus-AI PR #1 remains a draft. Kindred PR #1 is merged and the latest main commit is the profile/preferences persistence update.
 - FindMe / WhereAmI remains a separate pending concept with no repository and no implementation authorization.
 
 
 ## Development log
+
+### December 17, 2026
+- Portfolio audit: authenticated GitHub account is `Jdog0924`; all seven in-scope repositories are present and writable. The separate Kindred-Dating-App repository exists but is not included in this seven-project program. FindMe / WhereAmI remains pending with no repository.
+- SuttonAI: main is at `0dca8649eda3e8dc11874f9ab551e9abbf7e5028`; provider-check workflow run #36 passed on December 15. Live provider calls and Vercel credential state remain unverified. The three older redesign PRs (#1, #2, #5) are still open; do not merge without current conflict and preview review. The reported failed feature-branch runs still need targeted investigation.
+- Leaf-Picking-Up-Game: PR #1 remains open and GitHub reports it is not mergeable. There are no workflow runs in the repository. Its movement/camera/player/HUD patch was inspected, but browser gameplay and Vite build verification are unavailable here. Do not merge until conflicts are resolved and gameplay is tested.
+- Day-Trading-Game: latest main work includes CSV trade-history export and documentation (December 13). The current simulator source includes market and limit orders, reservations, persistence, and export. Browser behavior has not been independently tested in this session.
+- Krillion: original `index.html` remains the single-file game; latest user upload reconciliation remains valid. No source change was made in this audit.
+- ClearSpace: main commit `815fc862` has a successful hosted validation run #3 on December 10. Read-only scanner and folder aggregation remain the implemented scope; duplicate detection and cleanup are not implemented.
+- Nexus-AI: draft PR #1 remains open and mergeable. Its CI run #1 passed on December 7. It adds the local builder, versioned config, draft persistence, JSON export, and mock traces; it is not a live agent runtime. Browser review remains outstanding.
+- World-Trace: still at product-definition/data-governance stage; no globe application or sourced dataset is present.
+- Validation boundary: GitHub metadata and source were inspected, but this environment did not run local browser builds or game/application runtime tests. No source feature was changed during this audit.
 
 ### December 15, 2026
 - SuttonAI: completed a second light-theme polish pass across `index.html`, `chat.html`, and `studio.html`. Removed remaining hard-coded dark editor and prompt backgrounds, made code blocks light, aligned incognito surfaces with the light palette, and improved landing-page preview contrast. Commits: `2085427`, `34bee12`, `a95459a`. Hosted workflow and browser visual verification pending at time of record.
