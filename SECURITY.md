@@ -11,6 +11,7 @@ Please do not publish exploit details in a public issue. Use GitHub's private vu
 ## Initial review findings
 
 - The chat, image-generation, and research serverless endpoints accept public POST requests. The inspected handlers validate methods and some payload fields, but no durable, shared rate limiter or authenticated usage quota was present. This creates a provider-spend and denial-of-service abuse risk. Treat this as a launch blocker before offering unrestricted public access with paid provider credentials.
+- The image-generation endpoint now checks upstream response status and content type, applies a 45-second timeout, caps accepted image data at 8 MB, and marks generated responses as non-cacheable. This does not prevent request-volume abuse.
 - Provider credentials are read from server environment variables in the inspected API handlers. Keep them out of browser bundles, logs, client-visible errors, and Git history.
 - `/api/status` reports which providers are configured. It does not return credentials, but the configuration detail should be minimized if it is not needed by the public client.
 - AI prompts, uploaded content, and retrieved research must be treated as untrusted data. Model output must never gain authority to invoke tools, access secrets, or execute code by itself.
