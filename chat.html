@@ -112,7 +112,7 @@ body.incog #side{background:var(--side)}
 body.incog #incb{background:#eeeeee;color:#222}
 
 /* Sutton AI workspace controls */
-.modelbar{max-width:760px;margin:0 auto 9px;display:flex;align-items:center;gap:8px;padding:0 4px}.modelbar select{appearance:none;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 28px 7px 10px;font:12px inherit;outline:none;max-width:190px}.modelbar select:focus{border-color:#888}.modelbar label{font-size:11px;color:var(--mut)}.modelbar .hint{margin-left:auto;font-size:11px;color:var(--mut)}.provider-tag{display:inline-block;color:#9bb9a2;font-size:11px;margin:4px 8px 0 0}.source-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}.source-list a{color:#a9c8ae;font-size:12px;text-decoration:none}.source-list a:hover{text-decoration:underline}.msg-actions{display:flex;align-items:center;gap:12px;margin-top:5px}.msg-actions .cp{margin:0}.msg-actions button{font-size:11px;color:var(--mut);padding:3px 0}.msg-actions button:hover{color:var(--text)}
+.modelbar{max-width:760px;margin:0 auto 9px;display:flex;align-items:center;gap:8px;padding:0 4px}.modelbar select{appearance:none;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 28px 7px 10px;font:inherit;font-size:12px;outline:none;max-width:190px;color-scheme:dark}.modelbar select:focus{border-color:#888}.modelbar label{font-size:11px;color:var(--mut)}.modelbar .hint{margin-left:auto;font-size:11px;color:var(--mut)}.provider-tag{display:inline-block;color:#9bb9a2;font-size:11px;margin:4px 8px 0 0}.source-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}.source-list a{color:#a9c8ae;font-size:12px;text-decoration:none}.source-list a:hover{text-decoration:underline}.msg-actions{display:flex;align-items:center;gap:12px;margin-top:5px}.msg-actions .cp{margin:0}.msg-actions button{font-size:11px;color:var(--mut);padding:3px 0}.msg-actions button:hover{color:var(--text)}
 @media(max-width:560px){.modelbar{gap:6px}.modelbar select{max-width:48%;flex:1}.modelbar .hint{display:none}}
 
 .modelbar select{font:inherit;font-size:12px}
@@ -188,7 +188,7 @@ textarea{color:#171717}
 const $=id=>document.getElementById(id),log=$("log"),inp=$("in"),send=$("send"),chat=$("chat");
 const modelSelect=$("model"),modeSelect=$("mode");
 modelSelect.value=localStorage.getItem("sutton_model")||"auto";modeSelect.value=localStorage.getItem("sutton_mode")||"general";
-modelSelect.onchange=()=>localStorage.setItem("sutton_model",modelSelect.value);modeSelect.onchange=()=>localStorage.setItem("sutton_mode",modeSelect.value);
+modelSelect.onchange=()=>localStorage.setItem("sutton_model",modelSelect.value);modeSelect.onchange=()=>{localStorage.setItem("sutton_mode",modeSelect.value);toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");};
 const modelLabels={"groq-fast":"Groq · Fast","groq-smart":"Groq · Reasoning","openai":"OpenAI · GPT-4.1","nvidia":"NVIDIA · NIM","cloudflare":"Cloudflare · Workers AI","openrouter":"OpenRouter · GPT-4.1","gemini":"Google · Gemini 3.8 Flash","claude":"Anthropic · Claude Sonnet"};
 const modelProviders={"groq-fast":"groq","groq-smart":"groq","openai":"openai","nvidia":"nvidia","cloudflare":"cloudflare","openrouter":"openrouter","gemini":"gemini","claude":"anthropic"};
 async function refreshProviderStatus(){
@@ -303,6 +303,8 @@ function renderPrev(){
 }
 async function go(){
   const text=inp.value.trim();if((!text&&!pending.length)||busy)return;
+  const selectedMode=modeSelect.value;
+  const modeLabel=modeSelect.selectedOptions[0]?.textContent||"General";
   if(listening){rec.onresult=null;try{rec.abort()}catch(e){}}
   const imgs=pending;pending=[];renderPrev();
   if(!cur){cur={id:String(Date.now()),title:(text||"Photo chat").slice(0,40),msgs:[]};if(!incog)chats.unshift(cur)}
@@ -318,18 +320,18 @@ async function go(){
   const payload=cur.msgs.map((x,i)=>keep.has(i)?{role:x.role,content:x.content,images:x.full}:{role:x.role,content:x.content+(x.thumbs?" [a photo was attached here]":"")+(x.genImg?" [an image was generated here]":"")});
   try{
     let researchSources=[],researchContext="";
-    if(modeSelect.value==="research"){
+    if(selectedMode==="research"){
       const search=await fetch("/api/research",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:text})});
       const found=await search.json();if(!search.ok)throw new Error(found.error||"Research search failed.");
       researchSources=found.sources||[];
       researchContext=researchSources.map((source,i)=>"["+String(i+1)+"] "+source.title+"\nURL: "+source.url+"\nDate: "+(source.publishedDate||"Not provided")+"\nExtract: "+source.content).join("\n\n");
     }
-    const res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:payload,memory:incog?[]:mem,model:modelSelect.value,mode:modeSelect.value,researchContext})});
+    const res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:payload,memory:incog?[]:mem,model:modelSelect.value,mode:selectedMode,researchContext})});
     const d=await res.json();
     if(!res.ok)throw new Error(d.error||"Something went wrong");
     let [reply,ip]=splitImg(learn(d.reply));
     if(!reply)reply=ip?"Sure, creating that now!":"Sorry, I could not answer that. Try rephrasing.";
-    const am={role:"assistant",content:reply,providerLabel:d.label||"Sutton AI",sources:researchSources};cur.msgs.push(am);
+    const am={role:"assistant",content:reply,providerLabel:(d.label||"Sutton AI")+" · "+modeLabel,sources:researchSources};cur.msgs.push(am);
     await reveal(r.b,reply);
     let box=null;
     if(ip){box=document.createElement("div");box.className="gen";box.innerHTML='<div class="ph">Creating your image...</div>';r.c.appendChild(box)}
