@@ -1,4 +1,5 @@
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   const key = process.env.TAVILY_API_KEY;
   if (!key) return res.status(503).json({ error: "Live research is not configured yet. Add TAVILY_API_KEY to the Vercel environment variables." });
@@ -16,7 +17,8 @@ export default async function handler(req, res) {
         max_results: 5,
         include_answer: false,
         include_raw_content: false
-      })
+      }),
+      signal: AbortSignal.timeout(30000)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) return res.status(502).json({ error: data?.detail || data?.message || "The research provider returned an error." });
