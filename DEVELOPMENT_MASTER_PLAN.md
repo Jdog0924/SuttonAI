@@ -303,6 +303,7 @@ Do not mark work complete merely because it was discussed, coded, or committed. 
 
 ### December 17, 2026
 - Portfolio audit: authenticated GitHub account is `Jdog0924`; all seven in-scope repositories are present and writable. The separate Kindred-Dating-App repository exists but is not included in this seven-project program. FindMe / WhereAmI remains pending with no repository.
+- SuttonAI: main is at `0dca8649eda3e8dc11874f9ab551e9abbf7e5028`; provider-check workflow run #36 passed on December 15. Live provider calls and Vercel credential state remain unverified. Redesign PRs #1, #2, and #5 remain open and require current conflict/preview review before any merge. Initial feature-branch workflow attempts #1 and #2 failed on commit `4275809` on December 7, but the workflow was corrected; runs #3 through #8 and final run #11 passed. These are resolved historical failures, not current main-branch failures.
 undefined
 - Leaf-Picking-Up-Game: PR #1 remains open and GitHub reports it is not mergeable. There are no workflow runs in the repository. Its movement/camera/player/HUD patch was inspected, but browser gameplay and Vite build verification are unavailable here. Do not merge until conflicts are resolved and gameplay is tested.
 - Day-Trading-Game: latest main work includes CSV trade-history export and documentation (December 13). The current simulator source includes market and limit orders, reservations, persistence, and export. Browser behavior has not been independently tested in this session.
