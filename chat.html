@@ -293,7 +293,11 @@ function addCopy(c,text){
   edit.onclick=()=>{if(!cur)return;const idx=cur.msgs.findIndex(m=>m.role==="assistant"&&m.content===text);if(idx<0)return;let userIdx=idx-1;while(userIdx>=0&&cur.msgs[userIdx].role!=="user")userIdx--;if(userIdx<0)return;const prompt=cur.msgs[userIdx].content;cur.msgs=cur.msgs.slice(0,userIdx);inp.value=prompt;inp.dispatchEvent(new Event("input"));save();render();inp.focus()};
   const share=document.createElement("button");share.textContent="Share";
   share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Sutton AI response",text});else{await navigator.clipboard.writeText(text);share.textContent="Copied";setTimeout(()=>share.textContent="Share",1400)}}catch(e){}};
-  bar.append(copy,edit,share);c.appendChild(bar);
+  const good=document.createElement("button");good.textContent="👍 Helpful";
+  const bad=document.createElement("button");bad.textContent="👎 Not helpful";
+  good.onclick=()=>{good.textContent="✓ Thanks";bad.disabled=true;toast("Feedback noted")};
+  bad.onclick=()=>{bad.textContent="✓ Thanks";good.disabled=true;toast("Feedback noted")};
+  bar.append(copy,edit,share,good,bad);c.appendChild(bar);
 }
 function render(){
   log.innerHTML="";
