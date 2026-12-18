@@ -32,7 +32,7 @@ async function readResponse(response,fallback){
  return data;
 }
 async function callCompatible({key,base,model,messages,system,headers={}}){
- const response=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key,...headers},body:JSON.stringify({model,messages:toOpenAIMessages(messages,system),max_tokens:5000,temperature:0.6})});
+ const response=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key,...headers},body:JSON.stringify({model,messages:toOpenAIMessages(messages,system),max_tokens:5000,temperature:0.6}),signal:AbortSignal.timeout(55000)});
  const data=await readResponse(response,"The selected AI provider returned an error.");
  const content=data?.choices?.[0]?.message?.content;
  const reply=typeof content==="string"?content:Array.isArray(content)?content.filter(x=>x.type==="text").map(x=>x.text).join("\n"):"";
@@ -45,7 +45,7 @@ async function callAnthropic({key,model,messages,system}){
   const match=/^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/i.exec(p.image_url.url);
   if(!match)throw new Error("Unsupported image format for Claude.");
   return {type:"image",source:{type:"base64",media_type:match[1],data:match[2]}};
- }):m.content}))})});
+ }):m.content}))}),signal:AbortSignal.timeout(55000)});
  const data=await readResponse(response,"Claude returned an error.");
  const reply=(data?.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("\n");
  if(!reply.trim())throw new Error("Claude returned an empty response."); return reply;
@@ -58,7 +58,7 @@ async function callGemini({key,model,messages,system}){
   return {inline_data:{mime_type:match[1],data:match[2]}};
  }):[{text:m.content}]}));
  const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent";
- const response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{maxOutputTokens:5000,temperature:0.6}})});
+ const response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{maxOutputTokens:5000,temperature:0.6}}),signal:AbortSignal.timeout(55000)});
  const data=await readResponse(response,"Gemini returned an error.");
  const reply=(data?.candidates?.[0]?.content?.parts||[]).filter(p=>typeof p.text==="string").map(p=>p.text).join("\n");
  if(!reply.trim())throw new Error("Gemini returned an empty response."); return reply;
@@ -76,6 +76,7 @@ async function runProvider(c,messages,system,hasImage=false){
  throw new Error("Unsupported AI provider.");
 }
 export default async function handler(req,res){
+ res.setHeader("Cache-Control","no-store, max-age=0");
  if(req.method!=="POST")return res.status(405).json({error:"POST only"});
  const body=req.body||{};
  if(JSON.stringify(body).length>12000000)return res.status(413).json({error:"Request is too large."});
