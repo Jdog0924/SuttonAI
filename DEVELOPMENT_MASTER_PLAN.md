@@ -1,4 +1,4 @@
-# Seven-Project Development Master Plan
+# Eight-Project Development Master Plan
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
@@ -356,3 +356,72 @@ The Vercel project integration was suggested to the user but is not yet connecte
 - No browser visual/runtime testing was performed. The GitHub connector cannot substitute for browser QA.
 - Next: connect Vercel before creating/linking projects; refresh Day and Leaf PR mergeability; verify Leaf workflow runs #4/#5; resolve Leaf issue #4 safely; perform browser review of Nexus before marking PR #1 ready.
 - Keep FindMe / WhereAmI pending and do not create its repository.
+
+
+## Development session record: December 20, 2026, extended engineering pass
+
+This section supersedes the earlier same-day Vercel note. The Vercel integration is now connected and the web projects below have linked Vercel projects.
+
+### SuttonAI security and product improvements
+
+Work is on draft PR #13, branch `security-hardening-2026-12-20`. No production code was merged.
+
+- Added strict chat request validation for message roles, content type, message size, total request size, and image data URL format.
+- Added bounded image-generation and research inputs, provider response validation, no-store headers, and request timeouts.
+- Added 30-second abort timeouts to the chat provider requests.
+- Saved memory and research excerpts are now explicitly treated as untrusted data in the model context.
+- The status endpoint reports research-service availability without exposing credentials. The chat UI disables Research mode when Tavily is not configured.
+- The browser composer limits text and accepts only supported image formats. The Development workspace now bounds prompt, file-content, and file-name lengths.
+- Changed chat to open in light mode, simplified the landing page, added a local favicon and social preview, improved keyboard focus and reduced-motion support, and added baseline Vercel response headers.
+- Added regression coverage for API validation, untrusted context, provider timeouts, page metadata, keyboard focus, reduced motion, local image constraints, and Vercel configuration.
+- Added `SECURITY.md`, a data-flow inventory, and a legal launch checklist.
+
+**Validation:** GitHub Actions run #79 passed on the latest recorded SuttonAI commit `efc354b`. Run #80 was still in progress at the time of this record. The Vercel preview for that branch was READY. Live third-party provider calls and browser interaction tests were not performed.
+
+**Configuration blocker:** The Vercel production environment currently has Groq and Cloudflare credentials configured. Tavily is not configured, so Research mode is now disabled instead of presenting a broken option. OpenAI, Anthropic, NVIDIA, OpenRouter, and Gemini are also not configured in the current production environment. Never copy secrets into chat or commit them. Add any missing keys directly in Vercel when available.
+
+**Rate-limit blocker:** A custom IP-based Vercel Firewall rate-limit rule was rejected by the current Hobby plan. No paid upgrade was made. The anonymous API still needs a durable distributed rate limiter before it should be treated as protected against sustained automated abuse.
+
+### Portfolio code and design improvements
+
+- **Day-Trading-Game:** Replaced pending-order identifiers based on `Math.random()` with browser cryptographic randomness. Added a branded social preview, favicon, metadata, security headers, and quality checks for order validation and accessibility. Corrected an unsupported `framework: other` value in the Vercel config after the first preview build failed schema validation. The corrected preview is READY. GitHub Actions run #16 passed.
+- **Krillion:** Removed the Google Fonts network dependency by self-hosting Press Start 2P and VT323, with their OFL license files. Added a social preview, favicon, metadata, security headers, and regression tests for local fonts and accessibility. Corrected the unsupported Vercel framework value after the first preview build failed schema validation. The corrected preview is READY. GitHub Actions run #17 passed.
+- **Kindred:** Hardened restoration of browser-stored profile, preferences, likes, matches, and messages; bounded message history and recovered safely from storage quota errors. Removed the misleading "active recently" label and added an in-app sample-profile disclosure. Reworked the palette to neutral and navy, removed gradients, self-hosted DM Sans and Manrope with license files, and added privacy, terms, and cookie/device-storage prototype notices. These pages clearly state that they are not final commercial legal documents. Added social metadata and Vercel security headers. Corrected the unsupported Vercel framework value after the first preview build failed schema validation. The corrected preview is READY. GitHub Actions run #25 passed.
+- **ClearSpace:** The scanner rechecks reparse-point status immediately before enumerating a queued directory. Fixed aggregation so selecting both a parent folder and a nested folder does not double-count files in the nested summary. Added symbolic-link and overlapping-root regression tests, pinned CI actions, and serialized validation. GitHub Actions runs #11 and #12 passed. This remains a core library without a finished desktop UI or installer, and path-based scanning is not a formal guarantee against every concurrent filesystem replacement race.
+- **Leaf-Picking-Up-Game:** Added baseline response security headers to its Vercel configuration. The new preview deployment is READY and the latest recorded quality/dependency runs passed. **Critical blocker:** a shared preview OAuth credential remains visible in repository source and requires coordinated rotation outside source control. Do not merge the security PR or treat auth as production-safe until the external credential is rotated and runtime configuration is updated.
+- **Nexus-AI:** Added baseline Vercel security headers to the Vite deployment configuration. The feature-branch preview is READY. GitHub Actions run #13 passed. The app still needs browser/runtime testing and a review of its agent execution boundaries before release.
+- **World-Trace:** Still documentation-only, with no working globe application to deploy. Do not create a Vercel project until the actual app exists.
+
+### Vercel connections and deployment status
+
+The Vercel account is connected. Six web projects are linked to GitHub:
+
+| Repository | Vercel project | Latest checked branch preview |
+|---|---|---|
+| SuttonAI | `suttonai` | READY |
+| Leaf-Picking-Up-Game | `ivory-dream-zest-island` | READY |
+| Nexus-AI | `nexus-ai` | READY |
+| Day-Trading-Game | `day-trading-game` | READY |
+| Krillion | `krillion` | READY |
+| Kindred-Dating-App | `kindred` | READY |
+
+ClearSpace is a .NET desktop/core project and World-Trace has no web app yet, so neither was forced into Vercel. Preview deployments are protected by Vercel authentication. No temporary public bypass links were created. Build readiness is verified, but full browser interaction and visual QA remain outstanding.
+
+### Current merge and release rules
+
+- Keep the security and redesign changes in draft PRs until the full checks and review are complete.
+- Do not merge Leaf's auth work until the shared preview OAuth credential is rotated externally.
+- Do not claim SuttonAI Research works until Tavily is configured and a live test passes.
+- Do not claim distributed rate limiting exists until an actual shared/edge limiter is implemented and tested.
+- Do not claim legal compliance from prototype notices. Confirm operator details, provider terms, retention, jurisdiction, and user rights before commercial launch.
+- Keep all preview deployments separate from production releases. Test the actual browser flows before promotion.
+- GitHub secret-scanning and code-scanning alert APIs were unavailable through the current connector, so no clean scan result is claimed.
+
+### Next priorities
+
+1. Finish SuttonAI CI run #80, then run authenticated browser tests against its protected preview without exposing a public bypass.
+2. Add durable rate limiting without upgrading plans or exposing provider keys. If no suitable free shared service is available, keep the limitation explicit.
+3. Resolve Leaf issue #4 through external credential rotation and confirm the production auth path.
+4. Run browser and mobile interrupted-flow tests on Kindred and Leaf.
+5. Refresh PR mergeability and keep all unfinished changes reviewable.
+6. Continue substantial work on SuttonAI first, then Day-Trading-Game, Kindred, Krillion, ClearSpace, Nexus-AI, and Leaf.
