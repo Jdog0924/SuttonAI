@@ -2,7 +2,7 @@
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 17, 2026  
+**Last reviewed:** December 20, 2026  
 **Scope:** The seven confirmed repositories in this directive: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, and World-Trace. FindMe / WhereAmI remains a pending idea, not an active repository. The separate Kindred-Dating-App repository exists but is outside this seven-project development scope.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
@@ -316,3 +316,43 @@ undefined
 ### December 15, 2026
 - SuttonAI: completed a second light-theme polish pass across `index.html`, `chat.html`, and `studio.html`. Removed remaining hard-coded dark editor and prompt backgrounds, made code blocks light, aligned incognito surfaces with the light palette, and improved landing-page preview contrast. Commits: `2085427`, `34bee12`, `a95459a`. Hosted workflow and browser visual verification pending at time of record.
 - Portfolio review: confirmed eight active repositories, including Kindred-Dating-App. FindMe / WhereAmI remains a separate pending idea with no repository. Existing open PRs were reviewed; no PR was merged during this session.
+
+
+## Development session record: December 20, 2026
+
+### CI notification investigation
+
+The user's December 20 notification list showed repeated historical failures. The latest GitHub Actions state was checked rather than treating unread notifications as current failures.
+
+- **Nexus-AI:** CI runs #9 and earlier failed during TypeScript compilation because the agent and run arrays were declared as constants but later reassigned. The current branch uses mutable declarations; CI runs #10 and #11 both passed. The latest run #11 also passed after the Vercel configuration commit.
+- **Day-Trading-Game:** Earlier inline-JavaScript checks failed with a syntax error in the initial security-baseline branch. Later branch updates corrected the malformed script separator; runs #8, #9, #10, and #11 passed. The current security PR remains a draft. Its mergeability must be refreshed after the main-branch Vercel documentation/configuration commits.
+- **Leaf-Picking-Up-Game:** The latest game-quality run #15 and dependency-remediation run #3 passed all applicable tests, type checks, lint, build, and high/critical dependency audit. An earlier dependency-remediation attempt passed validation but failed while pushing its lockfile commit because the remote branch had advanced concurrently. The dependency-remediation workflow was updated with a branch-scoped concurrency group and a rebase-before-push step. New workflow runs #4 and #5 were still in progress at the time of this record; verify their final conclusions before claiming the race is resolved. The security PR remains a draft. Issue #4 still tracks a source-visible shared preview OAuth credential and required coordinated rotation. Do not merge this PR until the credential is rotated outside source control and the broker/runtime configuration is safely updated.
+- Do not rerun old failed jobs merely to clear notifications. Use the latest successful run as the current validation signal and preserve historical failure records.
+
+### Vercel readiness work
+
+The Vercel project integration was suggested to the user but is not yet connected. No Vercel projects were created, linked, or deployed during this session.
+
+- **SuttonAI:** Existing Vercel project `suttonai` is documented in prior project context. Current Vercel account/project state was not independently verified in this session. Its serverless API and static UI remain the existing deployment target.
+- **Leaf-Picking-Up-Game:** Its successful hosted build generated the Vercel/Nitro output manifest. It is a web application candidate for a Vercel Git integration after PR review and the outstanding OAuth credential rotation.
+- **Day-Trading-Game:** Added root `vercel.json` for the static HTML application and updated README deployment instructions. No build step or environment variables are required.
+- **Krillion:** Added root `vercel.json` for the static HTML game and updated README deployment instructions. The original `index.html` game source was not changed.
+- **Nexus-AI:** Added root `vercel.json` for its Vite build and updated the feature-branch README with preview/production deployment instructions. Current simulator needs no environment variables. CI run #11 passed after these commits.
+- **ClearSpace:** A Windows-first .NET desktop application is not a Vercel-hosted web application. Continue toward a Windows desktop package/installer instead of forcing it into Vercel.
+- **World-Trace:** Repository still contains product/data-governance documentation, not a deployable globe application. Build the actual application before creating a Vercel deployment.
+
+### Files and commits made
+
+- Nexus-AI feature branch: added `vercel.json` and Vercel deployment guidance in `README.md`. Configuration commit: `0c57add80ac9a1f3f6de44571b54f7ce86a79296`; README commit: `18c9c518203fec8ab6812ac5e27621117e82da26`.
+- Day-Trading-Game main: added static-site `vercel.json` and deployment instructions in `README.md`. Configuration commit: `88ba405b1bd23f67f922141e523cf2a310d2dff4d1d67409bf52bdcf3f7f3cf9`; README deployment update also committed to main.
+- Krillion main: added static-site `vercel.json` and deployment instructions in `README.md`. Configuration commit: `934c9dc81b009f21d5fd1bf26d9e7510c7f1a02d`; README deployment update also committed to main.
+- Leaf-Picking-Up-Game security branch: serialized dependency-remediation workflow runs and added a rebase-before-push safeguard. Workflow commits: `5685e2d4c1ae2f1ce931acfeb23f983386758535` and follow-up correction `40cac930fee767d9150d3f93a8bd5a0bae8ec850`. Verify new workflow run outcomes.
+
+### Validation limits and next actions
+
+- Nexus CI run #11 passed after deployment configuration and README updates.
+- Day and Krillion Vercel JSON files were parsed successfully in-session. No Vercel deployment/build was run.
+- Leaf's new dependency workflow runs were pending at last inspection.
+- No browser visual/runtime testing was performed. The GitHub connector cannot substitute for browser QA.
+- Next: connect Vercel before creating/linking projects; refresh Day and Leaf PR mergeability; verify Leaf workflow runs #4/#5; resolve Leaf issue #4 safely; perform browser review of Nexus before marking PR #1 ready.
+- Keep FindMe / WhereAmI pending and do not create its repository.
