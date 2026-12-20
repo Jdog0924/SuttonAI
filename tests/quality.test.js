@@ -67,3 +67,10 @@ test("All chat provider requests use a bounded timeout", async () => {
   assert.match(api, /AbortSignal\.timeout\(30000\)/);
   assert.equal((api.match(/await timedFetch\(/g) || []).length, 3);
 });
+
+test("Browser composers enforce the same limits as the API", () => {
+  assert.match(chat, /id="in"[^>]*maxlength="16000"/);
+  assert.match(chat, /accept="image\/png,image\/jpeg,image\/webp,image\/gif"/);
+  assert.match(studio, /id="task" maxlength="4000"/);
+  assert.match(studio, /id="code" class="editor" maxlength="60000"/);
+});
