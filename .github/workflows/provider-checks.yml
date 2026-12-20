@@ -10,8 +10,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n        with:\n          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Check serverless API syntax
@@ -19,7 +19,7 @@ jobs:
           node --check api/chat.js
           node --check api/status.js
           node --check api/image.js
-          node --check api/research.js
+          node --check api/research.js\n          node --input-type=module -e "JSON.parse(require('node:fs').readFileSync('vercel.json', 'utf8'))"
       - name: Check browser JavaScript syntax
         run: |
           python - <<'PY'
@@ -34,4 +34,4 @@ jobs:
           PY
           for file in /tmp/sutton-chat-*.mjs; do node --check "$file"; done
       - name: Run provider adapter tests
-        run: node --test tests/providers.test.js
+        run: node --test tests/*.test.js
