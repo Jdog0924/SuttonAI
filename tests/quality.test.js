@@ -2,13 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [home, chat, studio, preview, favicon, vercel] = await Promise.all([
+const [home, chat, studio, preview, favicon, vercel, privacy, terms, cookies] = await Promise.all([
   readFile(new URL("../index.html", import.meta.url), "utf8"),
   readFile(new URL("../chat.html", import.meta.url), "utf8"),
   readFile(new URL("../studio.html", import.meta.url), "utf8"),
   readFile(new URL("../social-preview.svg", import.meta.url), "utf8"),
   readFile(new URL("../favicon.svg", import.meta.url), "utf8"),
-  readFile(new URL("../vercel.json", import.meta.url), "utf8")
+  readFile(new URL("../vercel.json", import.meta.url), "utf8"),
+  readFile(new URL("../privacy.html", import.meta.url), "utf8"),
+  readFile(new URL("../terms.html", import.meta.url), "utf8"),
+  readFile(new URL("../cookies.html", import.meta.url), "utf8")
 ]);
 
 test("Landing page has share metadata and a canonical URL", () => {
@@ -73,4 +76,14 @@ test("Browser composers enforce the same limits as the API", () => {
   assert.match(chat, /accept="image\/png,image\/jpeg,image\/webp,image\/gif"/);
   assert.match(studio, /id="task" maxlength="4000"/);
   assert.match(studio, /id="code" class="editor" maxlength="60000"/);
+});
+
+test("Prototype legal notices are linked and disclose incomplete launch details", () => {
+  assert.match(home, /href="\/privacy\.html"/);
+  assert.match(chat, /href="\/privacy\.html"/);
+  assert.match(studio, /href="\/privacy\.html"/);
+  assert.match(privacy, /Prototype notice/);
+  assert.match(terms, /Prototype terms only/);
+  assert.match(cookies, /Prototype notice/);
+  assert.match(privacy, /Do not submit sensitive information/);
 });
