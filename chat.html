@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sutton AI</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Use Sutton AI for conversation, model selection, image input, and live research.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sutton AI | Conversation workspace">
+<meta property="og:description" content="A focused workspace for conversation, model choice, and research.">
+<meta property="og:image" content="https://suttonai.vercel.app/social-preview.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://suttonai.vercel.app/chat.html">
+<title>Sutton AI | Conversation</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEQUlEQVR42u2bv0vrUBTHz03SKCJWW7X4MyJVLIrQobi42MW/wElxEUQHEQdXQdDdwVV08F9wcHAKghQXB1usWHFXHJTGxKTnDY+b17Tpe7G58dUmBy6EmhP6+Z5z7j33NhL4miH8DCMsb/wp0HUxck0O/08G0sTgjng5H8HbsnE+grdl5MDnxvks+lWsnA/hLSIEJeB3AYhP0z/IgECAQIBAAAAAEDx5qCDA3t4epFIpKJVKEAqFgOd5MAzDch/P8wAAYBiGeV1p1Kfy74ZhwOfnJ4yOjkI6nYanpydXDQGzwfM8Xl9f43dZIpFw9X0F1pEvFAowNDQEiqKAKIqepO37+zuEw2GIx+Pw8PDApCVkEvlcLoeIiKqqehbxt7c3REQcHx9n8r0FVpG/ubmBiYkJ0DTNEvnKundjiqJAe3s7TE1NQT6fZ7opqF9BQcDHx0fbyHuRCZOTk0znLFcZwPM8ZLNZGBkZsY28KIqQzWZdZ8HHxwe0trbC0tIS3N7eerItZFrzuq4jIqIkSch6lfFgfN2JEGIudcVi0QJfLBZRVVUcGxv7CfD1CdDR0VETHhFxZWXlp8BjXdthnudB13XQNA14nrd0aZqmwfPzM6TTabi7u7P4TU9Pw+npKdzf34Mg/J5+ENG2w1tfX4fX19dvOxr68hgcHDTXZVrzlbawsFDll0wmHc/4XV1djVkCTkSgDcvR0RFyHGfxi0QiqOs66rpu+qqqiqqqmte0nDo7OxtXAKci5PN5bGtrs/i1tLSYqwi9r3IloSJ4nAnuHzI8PFxThPIlMh6PW/w4jsPj42NHIniYCWwe9LdMKAeZn5+v8l1bW3PkGw6HG1cAJxMjjfL+/j4SQiy+qVTKBLZrrKgIkUikcQUAABwYGHAkQiaTQVEULb69vb2mT2WP4aEI7Ouqv7/fhLATgYKoqloFI4oiyrJsOy94NDF6M7v29fWZELQ9Lh/0c0TEZDJZ1Wpvb2//U4RoNNq4AgAAxmIxx03P1tZWlf/s7KztveUidHd3f38r/BWLRqOws7MDhJCqg1HaQiuKApIkwcnJCZydnVn8JUkCWZYhFotZ2m7DMMwtdygUAl3XG+NQ1Iuxu7tru+2m5dHT09OYJcBizM3N2cLTEjg/P2+sOYAQwmzMzMz8Ff7q6qpqn/FfBdjY2DBneLqxKd/oOBnUp9a5ImN4dgJsbm5ajsNYWC14WZZZwbMRYHV11TIp0Si6GbWap8vLS5bw7gWohPfCKHwmk2EN706AxcVFRER8eXlhEnW7QYVlWPNsBFheXv62H0AvLi68gq+vE0wkEnB4eAiFQsE83DRfOOA425+yy61UKtlec9yf1xVoZ5fL5eDg4MByX/CSVPCGSCBAIEAgAEMBiI/5SZABgQB/+gHfpX9lBhC/wQclYCMA8VP0a2UA8Qu8E1hsVnCncwBpZvh6AJvu3+d/AaFWd3cYZcmYAAAAAElFTkSuQmCC">
 <style>
-:root{--bg:#1c201d;--side:#171b18;--card:#252b26;--bub:#2b322d;--text:#e8eee9;--mut:#9ba79d;--line:#343d36;--g:linear-gradient(135deg,#6f9879,#8fb99a)}
+:root{--bg:#1c201d;--side:#171b18;--card:#252b26;--bub:#2b322d;--text:#e8eee9;--mut:#9ba79d;--line:#343d36;--g:#171717}
 
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -135,11 +143,11 @@ pre code{color:#171717}
 #incbar{background:#f3f3f3;color:#333;border-bottom:1px solid #dedede}
 body.incog #side{background:#f7f7f7}
 body.incog #incb{background:#eee;color:#222}
-.modelbar select{background:#fff;color:#171717;border-color:#d8d8d8}
+.modelbar select{background:#fff;color:#171717;border-color:#d8d8d8;color-scheme:light}
 .modelbar select:focus{border-color:#555}
 .modelbar .hint,.modelbar label,.provider-tag{color:#666}
 .source-list a{color:#333;text-decoration:underline}
-.ph{background:linear-gradient(110deg,#f1f1f1 30%,#e5e5e5 50%,#f1f1f1 70%);color:#666}
+.ph{background:#ededed;color:#666}
 .card{background:#f7f7f7;border-color:#dedede;color:#171717}
 .card:hover{background:#ededed}
 #box{background:#f5f5f5;border-color:#d9d9d9}
@@ -172,12 +180,21 @@ textarea{color:#171717}
 .shortcutrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .shortcutrow:last-child{border:0}
 kbd{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font:12px ui-monospace,monospace}
-body.light{--bg:#f7f8f7;--side:#edf0ed;--card:#fff;--bub:#e8ede9;--text:#19221b;--mut:#66736a;--line:#d8e0d9}
+body.light{--bg:#fff;--side:#fafafa;--card:#f7f7f7;--bub:#f0f0f0;--text:#171717;--mut:#626262;--line:#e1e1e1}
 body.light pre{background:#202520;color:#f4f6f4}
 body.light #incbar{background:#eef2ee;color:#333}
 body.light #incb{color:#222}
 @media(max-width:760px){#toolsbar{width:calc(100% - 20px);gap:6px}.toolbtn{padding:6px 8px}#chatfilter{max-width:none;min-width:100px}}
 
+
+/* Accessibility and motion preferences */
+html{overflow-x:hidden}
+body{overflow-x:hidden}
+*:focus-visible{outline:2px solid #171717;outline-offset:3px}
+body:not(.light) *:focus-visible{outline-color:#fff}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -206,7 +223,7 @@ body.light #incb{color:#222}
   <div id="bar">
     <div id="prev"></div>
     <div class="modelbar"><label for="model">MODEL</label><select id="model" aria-label="Choose AI model"><option value="auto">Auto</option><option value="groq-fast">Groq · Fast</option><option value="groq-smart">Groq · Reasoning</option><option value="openai">OpenAI · GPT-4.1</option><option value="nvidia">NVIDIA · NIM</option><option value="cloudflare">Cloudflare · Workers AI</option><option value="openrouter">OpenRouter · GPT-4.1</option><option value="gemini">Google · Gemini 3.8 Flash</option><option value="claude">Anthropic · Claude Sonnet</option></select><label for="mode">MODE</label><select id="mode" aria-label="Choose assistant mode"><option value="general">General</option><option value="code">Development</option><option value="writing">Writing</option><option value="research">Research</option></select><span class="hint" role="status" aria-live="polite">Checking available models…</span></div>
-    <div id="box"><button id="attach" title="Add photos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" accept="image/*" multiple hidden><textarea id="in" rows="1" placeholder="Message Sutton AI"></textarea><button id="mic" title="Voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button id="send" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    <div id="box"><button id="attach" title="Add photos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden><textarea id="in" rows="1" maxlength="16000" aria-label="Message Sutton AI" placeholder="Message Sutton AI"></textarea><button id="mic" title="Voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button id="send" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     <div id="note">Sutton AI can make mistakes. Double check important info.</div>
   </div>
 </div>
@@ -241,13 +258,20 @@ async function refreshProviderStatus(){
  try{
   const response=await fetch("/api/status",{cache:"no-store",headers:{accept:"application/json"}});
   if(!response.ok)throw new Error("Provider status unavailable");
-  const data=await response.json(),providers=data.providers||{};
+  const data=await response.json(),providers=data.providers||{},services=data.services||{};
+  const researchOption=document.getElementById("mode")?.querySelector('option[value="research"]');
+  if(researchOption){
+   const researchReady=services.research===true;
+   researchOption.disabled=!researchReady;
+   researchOption.textContent="Research"+(researchReady?"":" · Not configured");
+   if(!researchReady&&document.getElementById("mode").value==="research")document.getElementById("mode").value="general";
+  }
   for(const [value,label] of Object.entries(modelLabels)){
    const option=modelSelect.querySelector('option[value="'+value+'"]');if(!option)continue;
    const ready=providers[modelProviders[value]]===true;option.disabled=!ready;option.textContent=label+(ready?"":" · Not configured");
   }
   if(modelSelect.selectedOptions[0]?.disabled){modelSelect.value="auto";localStorage.setItem("sutton_model","auto");if(hint)hint.textContent="Your saved model is unavailable. Auto selected.";}
-  else{const ready=Object.values(providers).filter(Boolean).length;if(hint)hint.textContent=ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.";}
+  else{const ready=Object.values(providers).filter(Boolean).length;const researchNote=services.research?"":" Research is unavailable until TAVILY_API_KEY is configured in Vercel.";if(hint)hint.textContent=(ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.")+researchNote;}
  }catch(error){if(hint)hint.textContent="Model availability could not be checked.";}
 }
 refreshProviderStatus();
@@ -335,19 +359,20 @@ async function reveal(b,t){
   b.innerHTML=md(t);chat.scrollTop=chat.scrollHeight;
 }
 let pending=[];
-function imgStrip(th){const d=document.createElement("div");d.className="uimgs";th.forEach(u=>{const i=document.createElement("img");i.src=u;d.appendChild(i)});return d}
+function imgStrip(th){const d=document.createElement("div");d.className="uimgs";th.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Attached image preview";d.appendChild(i)});return d}
 function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("bad image"))};im.src=u})}
 async function addFiles(files){
   for(const f of files){
-    if(!f.type.startsWith("image/"))continue;
+    if(!["image/jpeg","image/png","image/webp","image/gif"].includes(f.type)){toast("Use a PNG, JPEG, WebP, or GIF image");continue;}
+    if(f.size>8000000){toast("Each image must be 8 MB or smaller");continue;}
     if(pending.length>=3){toast("Up to 3 photos per message");break}
-    try{pending.push({full:await shrink(f,1280,.8),thumb:await shrink(f,160,.6)})}catch(e){toast("Could not read that image")}
+    try{let full=await shrink(f,1280,.8);if(full.length>2500000)full=await shrink(f,1024,.62);if(full.length>2500000){toast("That image is too large after compression");continue;}pending.push({full,thumb:await shrink(f,160,.6)})}catch(e){toast("Could not read that image")}
   }
   renderPrev();
 }
 function renderPrev(){
   const p=$("prev");p.innerHTML="";
-  pending.forEach((m,i)=>{const d=document.createElement("div");d.className="th";const im=document.createElement("img");im.src=m.thumb;const x=document.createElement("button");x.textContent="\u00d7";x.onclick=()=>{pending.splice(i,1);renderPrev()};d.append(im,x);p.appendChild(d)});
+  pending.forEach((m,i)=>{const d=document.createElement("div");d.className="th";const im=document.createElement("img");im.src=m.thumb;im.alt="Attached image thumbnail";const x=document.createElement("button");x.textContent="\u00d7";x.onclick=()=>{pending.splice(i,1);renderPrev()};d.append(im,x);p.appendChild(d)});
   send.disabled=busy||(!inp.value.trim()&&!pending.length);
 }
 async function go(){
@@ -467,7 +492,7 @@ function applyTheme(light){
  localStorage.setItem("sutton_theme",light?"light":"dark");
  $("themetoggle").textContent=light?"☾ Dark theme":"☼ Light theme";
 }
-applyTheme(localStorage.getItem("sutton_theme")==="light");
+applyTheme(localStorage.getItem("sutton_theme")!=="dark");
 $("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("light"));
 function openShortcuts(){$("shortcutmodal").style.display="flex"}
 function closeShortcuts(){$("shortcutmodal").style.display="none"}
@@ -485,5 +510,5 @@ document.addEventListener("keydown",e=>{
 
 render();
 </script>
-</body>
+<footer class="legal-footer"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/cookies.html">Cookies</a></footer></body>
 </html>
