@@ -20,14 +20,18 @@ jobs:
         with:
           node-version: 22
       - name: Check serverless API syntax and deployment config
+        shell: bash
         run: |
+          set -euo pipefail
           node --check api/chat.js
           node --check api/status.js
           node --check api/image.js
           node --check api/research.js
-          node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'))"
+          node -e 'JSON.parse(require("node:fs").readFileSync("vercel.json", "utf8"))'
       - name: Check browser JavaScript syntax
+        shell: bash
         run: |
+          set -euo pipefail
           python - <<'PY'
           from pathlib import Path
           import re
@@ -38,6 +42,8 @@ jobs:
           for index, script in enumerate(scripts):
               Path(f"/tmp/sutton-chat-{index}.mjs").write_text(script, encoding="utf-8")
           PY
-          for file in /tmp/sutton-chat-*.mjs; do node --check "$file"; done
+          for file in /tmp/sutton-chat-*.mjs; do
+            node --check "$file"
+          done
       - name: Run regression tests
         run: node --test tests/*.test.js
