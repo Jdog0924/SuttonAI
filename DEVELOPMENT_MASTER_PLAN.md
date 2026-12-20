@@ -457,3 +457,25 @@ Do not retry deployment creation until the 24-hour window has passed or the acco
 - World-Trace: no working app to test or deploy yet.
 
 No preview was made temporarily public to bypass Vercel SSO. Build readiness and automated checks are verified, but interactive browser testing across desktop, mobile, background/resume, and interrupted flows remains a separate required QA step.
+
+## Development session record: December 20, 2026, CI failure triage
+
+### Gmail and GitHub notification review
+
+Reviewed recent GitHub/Vercel notifications in Gmail and compared failure emails with current pull-request heads and workflow runs. Several failure notifications were stale relative to the current branch heads.
+
+- **SuttonAI:** A genuine workflow defect was found in `.github/workflows/provider-checks.yml`. The shell command was parsed as if the next command were part of the `api/research.js` filename. Rewrote the step with an explicit Bash shell, strict error handling, and separate commands. Commit: `c079602e1a2186d67dd7937944cb0ee7ea1a49dd` on `security-hardening-2026-12-20`. GitHub Actions run #50676088076 completed successfully. API syntax, browser JavaScript syntax, and all regression tests passed.
+- **Kindred:** Gmail contained several failed runs, including run #50673928770. The current PR head `9b258651cf937cd125dc42fe502ceec8f3652424` has a successful workflow run #49154735527. The old failure was a stale test expecting no CSS gradients and matching legacy colors; do not treat that old email as the current branch state.
+- **ClearSpace:** Gmail contained failures including run #50673684856. The current PR head `296717f1e313b45e9d187894cc4a0fe42f0d169a` has a successful workflow run #50673818725. The earlier overlapping-root test failure is not the current branch result.
+- **Krillion:** The failure email for short SHA `36b2894` is not the current PR head. Current PR head `d8df94bf814b90b5b9414fc9b4ff04b85c13adce` has a successful HTML application checks run #50675081465.
+- **Day-Trading-Game:** Current PR head `06067931f3a28e18d59d20bf716a741639a11fee8cf20cd30a79b6a7ebb6d3f1` has a successful HTML application checks run #50675041580.
+- **Nexus-AI:** Current PR head `6d0431fa20c84c2d8bce5c5abb70c3e89ecd780c` has a successful CI run #50674160776.
+- **Leaf-Picking-Up-Game:** A failure on the separate security-baseline branch reported one outdated source-shape assertion in the lazy-loading test. The current open PR is on `fix-third-person-controls`, head `1d4e29a02eb1a4d2a6e8719d9311a7bc3833be2b`; no workflow run was returned for that exact push event. Keep its CI state unverified until a run is available. The branch's mergeability is false, so do not merge it blindly.
+
+### Deployment limit
+
+Vercel's notification still reports the Hobby daily deployment API limit of more than 100 deployments in 24 hours. No deployment retry, paid upgrade, or billing change was attempted. Continue code and GitHub Actions work without creating more Vercel deployments until the limit window has passed. Preview SSO protection remains enabled; do not weaken it to bypass browser access.
+
+### Current verified outcome
+
+SuttonAI workflow failure fixed and latest run is green. Current heads for Kindred, ClearSpace, Krillion, Day-Trading-Game, and Nexus-AI have successful workflow runs. Leaf's current PR head still needs a fresh run and mergeability review. Vercel deployment status remains quota-blocked for new builds.
