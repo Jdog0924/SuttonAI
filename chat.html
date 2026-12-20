@@ -258,13 +258,20 @@ async function refreshProviderStatus(){
  try{
   const response=await fetch("/api/status",{cache:"no-store",headers:{accept:"application/json"}});
   if(!response.ok)throw new Error("Provider status unavailable");
-  const data=await response.json(),providers=data.providers||{};
+  const data=await response.json(),providers=data.providers||{},services=data.services||{};
+  const researchOption=document.getElementById("mode")?.querySelector('option[value="research"]');
+  if(researchOption){
+   const researchReady=services.research===true;
+   researchOption.disabled=!researchReady;
+   researchOption.textContent="Research"+(researchReady?"":" · Not configured");
+   if(!researchReady&&document.getElementById("mode").value==="research")document.getElementById("mode").value="general";
+  }
   for(const [value,label] of Object.entries(modelLabels)){
    const option=modelSelect.querySelector('option[value="'+value+'"]');if(!option)continue;
    const ready=providers[modelProviders[value]]===true;option.disabled=!ready;option.textContent=label+(ready?"":" · Not configured");
   }
   if(modelSelect.selectedOptions[0]?.disabled){modelSelect.value="auto";localStorage.setItem("sutton_model","auto");if(hint)hint.textContent="Your saved model is unavailable. Auto selected.";}
-  else{const ready=Object.values(providers).filter(Boolean).length;if(hint)hint.textContent=ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.";}
+  else{const ready=Object.values(providers).filter(Boolean).length;const researchNote=services.research?"":" Research is unavailable until TAVILY_API_KEY is configured in Vercel.";if(hint)hint.textContent=(ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.")+researchNote;}
  }catch(error){if(hint)hint.textContent="Model availability could not be checked.";}
 }
 refreshProviderStatus();
