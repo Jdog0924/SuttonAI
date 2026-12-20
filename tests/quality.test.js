@@ -54,3 +54,16 @@ test("Vercel response headers are configured as valid JSON", () => {
     assert.ok(names.has(name), "Missing security header: " + name);
   }
 });
+
+test("Research mode is disabled when the research provider is not configured", async () => {
+  const status = await readFile(new URL("../api/status.js", import.meta.url), "utf8");
+  assert.match(status, /services:\s*\{\s*research:\s*Boolean\(process\.env\.TAVILY_API_KEY/);
+  assert.match(chat, /researchOption\.disabled=!researchReady/);
+  assert.match(chat, /Research is unavailable until TAVILY_API_KEY is configured/);
+});
+
+test("All chat provider requests use a bounded timeout", async () => {
+  const api = await readFile(new URL("../api/chat.js", import.meta.url), "utf8");
+  assert.match(api, /AbortSignal\.timeout\(30000\)/);
+  assert.equal((api.match(/await timedFetch\(/g) || []).length, 3);
+});
