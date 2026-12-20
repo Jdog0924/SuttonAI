@@ -1,29 +1,137 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Sutton AI is an independent AI workspace created by Josiah Sutton, bringing together useful AI tools for conversation, development, and creative work."><title>Sutton AI | A more useful AI workspace</title><style>
-:root{color-scheme:dark;--bg:#191d1a;--surface:#202621;--surface2:#252d27;--line:#353f37;--text:#e9eee9;--muted:#a0aaa1;--green:#91b59a;--green-dark:#26392b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1080px,calc(100% - 44px));margin:auto}.nav{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-weight:700;letter-spacing:.2px}.brand span{color:var(--green)}.links{display:flex;align-items:center;gap:25px;color:var(--muted);font-size:13px}.links a:hover{color:var(--text)}.button{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:7px;border:1px solid var(--line);font-weight:600;font-size:13px;transition:background .16s,border-color .16s}.button.primary{background:var(--green);border-color:var(--green);color:#18221a}.button.primary:hover{background:#a4c7ac}.button.secondary:hover{background:var(--surface2)}.hero{padding:100px 0 88px;max-width:760px}.eyebrow{color:var(--green);font-size:12px;font-weight:650;letter-spacing:1.3px;text-transform:uppercase}.hero h1{font-size:clamp(42px,6vw,66px);line-height:1.08;letter-spacing:-2.8px;font-weight:620;margin:18px 0}.hero p{color:var(--muted);font-size:18px;max-width:660px;margin:0 0 27px}.actions{display:flex;gap:10px;flex-wrap:wrap}.meta{margin-top:24px;color:#778279;font-size:12px}.rule{height:1px;background:var(--line)}.section{padding:68px 0}.sectionhead{max-width:650px;margin-bottom:30px}.sectionhead small{color:var(--green);font-weight:650;letter-spacing:1.2px;text-transform:uppercase}.section h2{font-size:30px;line-height:1.2;letter-spacing:-.9px;margin:9px 0}.sectionhead p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.item{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:9px}.item .num{color:var(--green);font-size:12px;font-weight:650}.item h3{font-size:17px;margin:10px 0 5px}.item p{font-size:13px;color:var(--muted);margin:0}.project{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:10px}.project p{color:var(--muted);font-size:14px}.project ul{padding-left:19px;color:#444;font-size:13px}.project li{margin:7px 0}.project-preview{background:#f3f3f3;border:1px solid var(--line);border-radius:8px;padding:17px}.preview-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding-bottom:12px;border-bottom:1px solid var(--line)}.bubble{padding:11px 13px;border-radius:7px;background:#eeeeee;margin:12px 0;font-size:12px;color:#222}.bubble.user{background:#d8d8d8;margin-left:22px}.footer{padding:26px 0 34px;color:#666;font-size:12px}.footerinner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.footer a:hover{color:var(--text)}@media(max-width:720px){.wrap{width:calc(100% - 32px)}.nav{height:65px}.links{gap:13px}.links .hide{display:none}.hero{padding:76px 0 65px}.hero h1{letter-spacing:-1.8px}.hero p{font-size:16px}.grid{grid-template-columns:1fr}.project{grid-template-columns:1fr}.section{padding:54px 0}} 
-
-/* Default landing page theme: white, black, and quiet gray. */
-:root{color-scheme:light;--bg:#fff;--surface:#f7f7f7;--surface2:#ededed;--line:#dedede;--text:#171717;--muted:#666;--green:#222;--green-dark:#eee}
-body{background:#fff;color:#171717}
-.links{color:#666}
-.links a:hover{color:#111}
-.button{border-color:#d8d8d8}
-.button.primary{background:#171717;border-color:#171717;color:#fff}
-.button.primary:hover{background:#333}
-.button.secondary:hover{background:#f0f0f0}
-.eyebrow,.sectionhead small{color:#444}
-.meta,.footer{color:#666}
-.project ul{color:#444}
-.project-preview{background:#f7f7f7;border-color:#dedede}
-.preview-top{color:#666;border-color:#dedede}
-.bubble{background:#eee;color:#222}
-.bubble.user{background:#e3e3e3;color:#171717}
-
-</style></head><body>
-<header class="wrap nav"><a class="brand" href="/">SUTTON <span>AI</span></a><nav class="links"><a class="hide" href="#capabilities">Capabilities</a><a class="hide" href="#project">The project</a><a href="/studio.html">Development</a><a class="button primary" href="/chat.html">Open Sutton AI ↗</a></nav></header>
-<main>
-<section class="wrap hero"><div class="eyebrow">Independent AI software project</div><h1>A thoughtful workspace<br>for getting things done.</h1><p>Sutton AI brings modern AI models and practical tools into one straightforward place for conversation, writing, development, and creative work.</p><div class="actions"><a class="button primary" href="/chat.html">Start a conversation ↗</a><a class="button secondary" href="/studio.html">Open development workspace</a></div><div class="meta">Created and developed by Josiah Sutton</div></section>
-<div class="rule"></div>
-<section class="wrap section" id="capabilities"><div class="sectionhead"><small>One workspace</small><h2>Useful tools, without the clutter.</h2><p>The goal is simple: make powerful AI capabilities easier to access, understand, and use in everyday work.</p></div><div class="grid"><article class="item"><div class="num">01 / CONVERSATION</div><h3>Ask, explore, create</h3><p>Work through questions, ideas, writing, planning, and image-based conversations with an assistant that fits the task.</p></article><article class="item"><div class="num">02 / DEVELOPMENT</div><h3>Build with AI</h3><p>Use a dedicated coding workspace to review code, investigate bugs, plan changes, and draft improved implementations.</p></article><article class="item"><div class="num">03 / MODEL CHOICE</div><h3>Choose the right model</h3><p>Connect Groq, OpenAI, and Anthropic models through one interface, with clear provider labels and an automatic option.</p></article></div></section>
-<section class="wrap section" id="project"><div class="project"><div><div class="eyebrow">The Sutton AI project</div><h2>Designed to keep improving.</h2><p>Sutton AI is an independent software project exploring how multiple AI providers and focused tools can work together in a clean, approachable product.</p><ul><li>Multi-provider chat with model selection</li><li>Development mode and a browser-based coding workspace</li><li>Image understanding and image generation</li><li>Conversation history, optional memory, and temporary chats</li></ul><div class="actions"><a class="button primary" href="/chat.html">Try the assistant ↗</a><a class="button secondary" href="https://github.com/Jdog0924/SuttonAI" target="_blank" rel="noreferrer">View source on GitHub</a></div></div><div class="project-preview"><div class="preview-top"><span>SUTTON AI / CHAT</span><span>WORKSPACE</span></div><div class="bubble user">Help me turn this idea into a practical plan.</div><div class="bubble">Let's break it into clear steps, identify what matters, and work through the first implementation.</div><div class="bubble">General · Development · Writing · Research</div></div></div></section>
-</main><footer class="wrap footer"><div class="footerinner"><span>© <span id="year"></span> Sutton AI</span><span><a href="/chat.html">Assistant</a> · <a href="/studio.html">Development</a> · <a href="https://github.com/Jdog0924/SuttonAI">GitHub</a></span></div></footer><script>document.getElementById("year").textContent=new Date().getFullYear()</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Sutton AI is an independent AI workspace for conversation, model choice, live research, and development.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://suttonai.vercel.app/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sutton AI">
+  <meta property="og:title" content="Sutton AI | A focused AI workspace">
+  <meta property="og:description" content="Conversation, model choice, research, and development in one independent AI workspace.">
+  <meta property="og:url" content="https://suttonai.vercel.app/">
+  <meta property="og:image" content="https://suttonai.vercel.app/social-preview.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sutton AI | A focused AI workspace">
+  <meta name="twitter:description" content="Conversation, model choice, research, and development in one independent AI workspace.">
+  <meta name="twitter:image" content="https://suttonai.vercel.app/social-preview.svg">
+  <title>Sutton AI | A focused AI workspace</title>
+  <style>
+    :root{color-scheme:light;--ink:#171717;--muted:#626262;--line:#e1e1e1;--soft:#f7f7f7;--width:1120px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;overflow-x:hidden}
+    body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .shell{width:min(var(--width),calc(100% - 48px));margin-inline:auto}
+    .nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .wordmark{font-size:14px;font-weight:750;letter-spacing:.14em}
+    .navlinks{display:flex;align-items:center;gap:26px;color:var(--muted);font-size:13px}
+    .navlinks a:hover,.textlink:hover{color:#000;text-decoration:underline;text-underline-offset:4px}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid #171717;border-radius:5px;background:#171717;color:#fff;font-size:13px;font-weight:650;white-space:nowrap}
+    .button:hover{background:#333}
+    .button.secondary{background:#fff;color:#171717;border-color:#d4d4d4}
+    .button.secondary:hover{background:#f4f4f4}
+    .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.7fr);gap:70px;align-items:end;padding:112px 0 96px}
+    .kicker{font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#555}
+    h1{font-size:clamp(48px,7.2vw,88px);line-height:.99;letter-spacing:-.065em;font-weight:680;max-width:780px;margin:22px 0}
+    .intro{max-width:630px;font-size:19px;line-height:1.55;color:#555;margin:0 0 28px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .side-note{border-left:1px solid var(--line);padding:4px 0 4px 24px;color:var(--muted);font-size:13px}
+    .side-note strong{display:block;color:var(--ink);font-size:14px;margin-bottom:7px}
+    .side-note p{margin:0}
+    .section{padding:72px 0;border-top:1px solid var(--line)}
+    .sectionhead{display:grid;grid-template-columns:1fr 1.5fr;gap:40px;margin-bottom:32px}
+    .sectionhead h2{font-size:clamp(27px,3.6vw,40px);line-height:1.12;letter-spacing:-.04em;margin:0}
+    .sectionhead p{color:var(--muted);max-width:550px;margin:3px 0 0}
+    .features{border-top:1px solid var(--line)}
+    .feature{display:grid;grid-template-columns:70px minmax(180px,.7fr) 1.3fr;gap:24px;align-items:start;padding:22px 0;border-bottom:1px solid var(--line)}
+    .number{font-size:12px;color:#777;font-variant-numeric:tabular-nums}
+    .feature h3{font-size:17px;line-height:1.35;margin:0;font-weight:650}
+    .feature p{font-size:14px;color:var(--muted);margin:0;max-width:620px}
+    .workspace{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line)}
+    .workspace a{padding:26px;display:block}
+    .workspace a+a{border-left:1px solid var(--line)}
+    .workspace a:hover{background:var(--soft)}
+    .workspace small{display:block;font-size:11px;color:#666;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+    .workspace strong{display:block;font-size:19px;margin-bottom:5px}
+    .workspace span{font-size:13px;color:var(--muted)}
+    .disclosure{font-size:12px;color:#777;margin:20px 0 0}
+    footer{margin-top:76px;border-top:1px solid var(--line);padding:24px 0 34px;color:#666;font-size:12px}
+    .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    *:focus-visible{outline:2px solid #171717;outline-offset:3px}
+    @media(max-width:760px){
+      .shell{width:calc(100% - 32px)}
+      .nav{height:66px}.navlinks{gap:14px}.navlinks .optional{display:none}
+      .hero{grid-template-columns:1fr;gap:28px;padding:78px 0 68px}
+      h1{font-size:clamp(46px,13vw,68px)}
+      .intro{font-size:17px}
+      .side-note{max-width:500px}
+      .section{padding:54px 0}
+      .sectionhead{grid-template-columns:1fr;gap:12px}
+      .feature{grid-template-columns:34px 1fr;gap:12px}
+      .feature p{grid-column:2}
+      .workspace{grid-template-columns:1fr}
+      .workspace a+a{border-left:0;border-top:1px solid var(--line)}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="shell nav">
+    <a class="wordmark" href="/" aria-label="Sutton AI home">SUTTON AI</a>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a class="optional" href="#capabilities">Capabilities</a>
+      <a class="optional" href="#workspace">Workspace</a>
+      <a href="https://github.com/Jdog0924/SuttonAI" target="_blank" rel="noopener noreferrer">Source</a>
+      <a class="button" href="/chat.html">Open Sutton AI</a>
+    </nav>
+  </header>
+  <main>
+    <section class="shell hero">
+      <div>
+        <div class="kicker">Independent AI software project</div>
+        <h1>A focused place to work with AI.</h1>
+        <p class="intro">Sutton AI brings conversation, model choice, live research, and a practical development workspace into one straightforward interface.</p>
+        <div class="actions">
+          <a class="button" href="/chat.html">Start a conversation</a>
+          <a class="button secondary" href="/studio.html">Open development</a>
+        </div>
+      </div>
+      <aside class="side-note">
+        <strong>Built as an evolving project.</strong>
+        <p>Provider availability depends on server-side configuration. Responses, research, and generated images may be processed by the selected third-party service.</p>
+      </aside>
+    </section>
+    <section class="shell section" id="capabilities">
+      <div class="sectionhead">
+        <h2>What is in the workspace</h2>
+        <p>Each tool has a clear job. The interface is designed to stay readable and predictable as the project grows.</p>
+      </div>
+      <div class="features">
+        <article class="feature"><span class="number">01</span><h3>Conversation</h3><p>Ask questions, work through ideas, draft writing, and discuss images. Chat history and saved preferences are stored locally in your browser.</p></article>
+        <article class="feature"><span class="number">02</span><h3>Model selection</h3><p>Choose from supported providers when their credentials are configured, or use Auto to select from the providers currently available.</p></article>
+        <article class="feature"><span class="number">03</span><h3>Live research</h3><p>Research mode searches the web through Tavily and passes selected source excerpts to the assistant for analysis.</p></article>
+        <article class="feature"><span class="number">04</span><h3>Development workspace</h3><p>Share a file and request a review, explanation, or revision. The current workspace does not execute code or commit changes to GitHub.</p></article>
+      </div>
+    </section>
+    <section class="shell section" id="workspace">
+      <div class="sectionhead">
+        <h2>Choose where to begin</h2>
+        <p>Open the tool you need. No account or payment flow is currently offered by this prototype.</p>
+      </div>
+      <div class="workspace">
+        <a href="/chat.html"><small>01 / Assistant</small><strong>Conversation workspace</strong><span>Chat, model selection, image input, and research mode.</span></a>
+        <a href="/studio.html"><small>02 / Development</small><strong>Code review workspace</strong><span>Review and revise code you provide, then download your file.</span></a>
+      </div>
+      <p class="disclosure">AI providers and research services are third parties. Do not submit passwords, API keys, financial account details, or other sensitive information.</p>
+    </section>
+  </main>
+  <footer><div class="shell foot"><span>© <span id="year"></span> Sutton AI</span><span>Created by Josiah Sutton · <a class="textlink" href="https://github.com/Jdog0924/SuttonAI" target="_blank" rel="noopener noreferrer">GitHub source</a></span></div></footer>
+  <script>document.getElementById("year").textContent=String(new Date().getFullYear());</script>
+</body>
+</html>
