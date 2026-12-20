@@ -425,3 +425,35 @@ ClearSpace is a .NET desktop/core project and World-Trace has no web app yet, so
 4. Run browser and mobile interrupted-flow tests on Kindred and Leaf.
 5. Refresh PR mergeability and keep all unfinished changes reviewable.
 6. Continue substantial work on SuttonAI first, then Day-Trading-Game, Kindred, Krillion, ClearSpace, Nexus-AI, and Leaf.
+
+
+## Development session record: December 20, 2026, final pass
+
+### Additional changes after the extended engineering pass
+
+- **SuttonAI:** Added linked prototype privacy, terms, and cookie/device-storage notices to the landing page, chat workspace, and development workspace. The notices accurately describe browser local storage, configured AI providers, voice processing, Vercel hosting, and the missing commercial-launch details. GitHub Actions runs #89 and #90 passed on commit `12129c7`. The latest available Vercel preview is READY but is on commit `0006d50`, before the final cookie page and footer-link commits.
+- **Day-Trading-Game:** Added linked prototype privacy, terms, and cookie/device-storage notices. The notices clearly state that prices and trades are fictional and that no real money or brokerage account is involved. GitHub Actions run #21 passed on commit `0606793`. The latest available Vercel preview is READY on `9f1ab01`, before the legal-page commits.
+- **Krillion:** Added linked prototype privacy, terms, and cookie/device-storage notices. The game explicitly describes its rarity comparison as a simulated estimate, not a real-player ranking. The first footer-link test failed because the game has no footer element; the links were moved to a dedicated legal navigation before `</body>`. GitHub Actions run #23 passed on commit `d8df94b`. The latest available Vercel preview is READY on `58c96d6`, before the legal-page commits.
+- **Leaf-Picking-Up-Game:** Deferred the 3D game scene into a lazy-loaded chunk after the first paint. Replaced 300 individual leaf meshes with an instanced mesh to reduce draw calls. Added focus-loss and page-visibility handling that clears keyboard and joystick movement, and validated saved progress before restoring it. Browser storage write failures no longer crash the current session. Added regression tests for lazy loading, instancing, backgrounded input, and saved-state handling. GitHub Actions runs #20 and #26 passed on commit `5d8a2e9`. The Vercel preview is READY on that same commit.
+- **Kindred:** Existing preview and CI run #25 remain READY/success on commit `0b1de6b`, including its privacy, terms, cookie/device-storage notices, local fonts, and sample-profile disclosure.
+- **ClearSpace:** Existing CI runs #11 and #12 remain successful on commit `296717f`.
+- **Nexus-AI:** Existing CI run #13 remains successful and its Vercel preview remains READY on commit `6d0431f`.
+
+### Vercel deployment limit
+
+The Vercel deployment API rejected further deployment creation with a 402 response after the account reached its daily limit of more than 100 deployment API requests. The error specifies a 24-hour retry window. No plan change, paid sandbox, or billing action was attempted. Existing deployments remain available, but SuttonAI, Day-Trading-Game, and Krillion previews do not yet include their final legal-page commits. Kindred, Leaf, and Nexus previews are current with the latest recorded code commits.
+
+Do not retry deployment creation until the 24-hour window has passed or the account owner resolves the Vercel limit. GitHub Actions validation continues independently.
+
+### Final validation status
+
+- SuttonAI: latest CI successful; Vercel preview READY, with the final legal-page commits pending deployment.
+- Day-Trading-Game: latest CI successful; Vercel preview READY, with the final legal-page commits pending deployment.
+- Krillion: latest CI successful; Vercel preview READY, with the final legal-page commits pending deployment.
+- Kindred: CI successful; Vercel preview READY.
+- ClearSpace: CI successful; no Vercel deployment target.
+- Leaf-Picking-Up-Game: CI successful; Vercel preview READY.
+- Nexus-AI: CI successful; Vercel preview READY.
+- World-Trace: no working app to test or deploy yet.
+
+No preview was made temporarily public to bypass Vercel SSO. Build readiness and automated checks are verified, but interactive browser testing across desktop, mobile, background/resume, and interrupted flows remains a separate required QA step.
