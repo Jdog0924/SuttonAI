@@ -6,6 +6,7 @@ export default function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "GET only" });
 
   return res.status(200).json({
+    services: { research: Boolean(process.env.TAVILY_API_KEY?.trim()) },
     providers: {
       groq: Boolean(process.env.GROQ_API_KEY),
       openai: Boolean(process.env.OPENAI_API_KEY),
