@@ -39,7 +39,9 @@ The current Development workspace sends the selected file and task to the config
 
 - Store provider credentials only in Vercel environment variables.
 - Do not commit secrets.
-- The chat API validates request methods, message roles, message lengths, payload sizes, and image data URL formats. Image and research endpoints also validate inputs and bound provider responses.\n- API responses use no-store and browser security headers. Saved memory and research excerpts are explicitly treated as untrusted context.\n- The browser interface defaults to a light theme, supports visible keyboard focus and reduced motion, and rejects unsupported or oversized image uploads.
+- The chat API validates request methods, message roles, message lengths, payload sizes, and image data URL formats. Image and research endpoints also validate inputs and bound provider responses.
+- API responses use no-store and browser security headers. Saved memory and research excerpts are explicitly treated as untrusted context.
+- The browser interface defaults to a light theme, supports visible keyboard focus and reduced motion, and rejects unsupported or oversized image uploads.
 - Provider fallback is enabled only for Auto mode. Manually selected providers return their own errors rather than silently switching.
 - Production-grade distributed rate limiting, authenticated accounts, durable server-side memory, sandboxed code execution, and a formal legal privacy notice are not implemented yet. The current Vercel Hobby plan rejected IP-based custom firewall rate limiting. Do not treat the anonymous API as protected against sustained automated abuse.
 - The existing browser-local chat history and memory are stored in the user's browser, not synced across devices.
@@ -57,4 +59,9 @@ npx vercel dev
 SuttonAI is an evolving AI workspace. 
 Community contributions help improve its usability, 
 features, and overall experience.
-\n## Quality checks\n\nRun the provider and design/security regression tests with `node --test tests/*.test.js`. The GitHub Actions workflow also checks serverless JavaScript syntax, browser JavaScript syntax, and the Vercel configuration.\n\nSee [SECURITY.md](SECURITY.md), [the data-flow inventory](docs/PRIVACY_DATA_FLOW.md), and [the legal launch checklist](docs/LEGAL_LAUNCH_CHECKLIST.md) for current limitations and release requirements.\n
+
+## Quality checks
+
+Run the provider and design/security regression tests with `node --test tests/*.test.js`. The GitHub Actions workflow also checks serverless JavaScript syntax, browser JavaScript syntax, and the Vercel configuration.
+
+See [SECURITY.md](SECURITY.md), [the data-flow inventory](docs/PRIVACY_DATA_FLOW.md), and [the legal launch checklist](docs/LEGAL_LAUNCH_CHECKLIST.md) for current limitations and release requirements.
