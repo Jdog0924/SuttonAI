@@ -112,7 +112,7 @@ async function readSuttonStream(response,onDelta){
  if(!reader)throw new Error("The streaming response was empty.");
  const decoder=new TextDecoder();let buffer="",reply="",meta={};
  const parseFrame=frame=>{
-  const data=frame.split(/\\r?\\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\\n");
+  const data=frame.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\n");
   if(!data)return;
   let event;try{event=JSON.parse(data)}catch{return}
   if(event.error){const error=new Error(event.error);error.partialReply=reply;throw error}
@@ -122,7 +122,7 @@ async function readSuttonStream(response,onDelta){
  while(true){
   const {value,done}=await reader.read();
   buffer+=decoder.decode(value||new Uint8Array(),{stream:!done});
-  const frames=buffer.split(/\\r?\\n\\r?\\n/);buffer=frames.pop()||"";
+  const frames=buffer.split(/\r?\n\r?\n/);buffer=frames.pop()||"";
   for(const frame of frames)parseFrame(frame);
   if(done)break;
  }
