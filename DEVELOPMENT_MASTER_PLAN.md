@@ -2,7 +2,7 @@
 
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
-**Last reviewed:** December 20, 2026  
+**Last reviewed:** December 21, 2026  
 **Scope:** The seven confirmed repositories in this directive: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, and World-Trace. FindMe / WhereAmI remains a pending idea, not an active repository. The separate Kindred-Dating-App repository exists but is outside this seven-project development scope.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
@@ -25,13 +25,13 @@ This is the portfolio-level source of truth for product direction, current imple
 
 | Project | Repository | Current maturity | Current verified position |
 |---|---|---|---|
-| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Flagship web AI platform. Multi-provider chat adapters, model selection, provider status checks, Auto fallback, mocked adapter tests, and a validation workflow were merged into main in PR #6. The provider-checks GitHub Actions workflow completed successfully for merge commit daf4d7e on December 7, 2026. Live provider calls and Vercel credential configuration remain unverified. |
-| Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Existing 3D game and gameplay systems. PR #1 remains open and is not mergeable against current main. Reconcile before merging or duplicating. |
-| Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Virtual cash, simulated prices, watchlist, market and limit buy/sell orders, reserved cash/shares for pending orders, cancellation, simulated limit fills, portfolio/P&L, local persistence, responsive layout, and simulation disclaimer. JavaScript syntax was checked after the December 12 limit-order update; browser behavior remains unverified. |
-| Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Original game remains in index.html. Latest uploaded source, Krillion (3).html, was compared with the repository and found identical after line-ending normalization. |
-| ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only .NET inventory scan and folder aggregation; a dependency-free test harness and GitHub Actions validation workflow have been added. Hosted validation run #3 passed on December 10, 2026. |
-| Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner foundation is in draft PR #1. GitHub Actions CI passed on December 7, 2026; browser review is still pending. No live provider or external tool execution exists. |
-| World-Trace | [Jdog0924/World-Trace](https://github.com/Jdog0924/World-Trace) | Product definition | Repository currently contains product direction and data-integrity requirements. Globe application and infrastructure datasets are not yet implemented. |
+| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Main includes multi-provider adapters, current security response headers, refined chat/studio UI, accessible labels, and page metadata. Main provider checks passed and the latest production deployment is READY at commit 9241bd5. Design refresh PR #14 is open; two test mismatches were corrected and its CI rerun is pending. Security-hardening PR #13 remains open. Vercel firewall has a 15-request/minute API rate limit; managed XSS/SQLi/RCE rules are in log mode. Attempts to change those WAF actions were rejected with HTTP 402, so they were not changed. |
+| Leaf Picking Up Game | [Jdog0924/Leaf-Picking-Up-Game](https://github.com/Jdog0924/Leaf-Picking-Up-Game) | Active playable game | Security/quality PR #2 has passing CI and a READY preview. The Vercel production target still points to the older Grok-3D-Leaf-Game-Work-in-progress repository, not the current Leaf-Picking-Up-Game repository. A shared preview OAuth client credential is still hardcoded in source and needs rotation by the responsible external auth broker. Do not merge affected auth changes or claim the credential is safe until rotation and callback verification are complete. |
+| Day Trading Game | [Jdog0924/Day-Trading-Game](https://github.com/Jdog0924/Day-Trading-Game) | Early playable simulator | Fixed the malformed inline JavaScript that stopped interactions from loading. Dashboard now emphasizes portfolio value, removes the welcome banner, groups activity by day, and labels chart values/times. Main syntax/whitespace CI passes and the latest Vercel production deployment is READY at commit 1795d04. Crypto-mode PR #3 has a READY preview and is now mergeable; its CI rerun after the SHA-256 checkout fix is pending. All prices and orders remain simulated. |
+| Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Main no longer requests Google Fonts, uses local system font fallbacks, has page metadata, and now has inline-JavaScript CI. Main CI passes and Vercel production deployment is READY at commit e110726. Local-first rebuild PR #2 includes local grading, self-hosted fonts, storage validation, prototype legal pages, and security headers; it remains open and non-mergeable, so review/resolve conflicts before merging. |
+| ClearSpace | [Jdog0924/ClearSpace](https://github.com/Jdog0924/ClearSpace) | Initial application core | Read-only scan, folder aggregation, and new size-first, streamed SHA-256 duplicate detection are in main. GitHub Actions .NET 8 build succeeded and all 7/7 checks passed in run 50843232530. No cleanup or deletion behavior has been added. This is a Windows desktop core, not a Vercel website. |
+| Nexus AI | [Jdog0924/Nexus-AI](https://github.com/Jdog0924/Nexus-AI) | First application foundation in progress | Agent-builder and safe mock-runner PR #1 remains open; CI passes. Vercel production deployment is READY at commit 18c9c51, with a newer READY preview at 6d0431f. Execution is still simulated; no real provider or external tool execution is claimed. |
+| World-Trace | [Jdog0924/World-Trace](https://github.com/Jdog0924/World-Trace) | Interactive globe foundation in progress | Interactive globe PR #3 is open and its checks pass. Vercel preview is READY at commit c6bfab8; production deployment is READY at 8b70124. Dataset import/provenance and browser testing still need review. Do not promote preview changes until data sources and interactions are verified. |
 
 ## 1. SuttonAI
 
@@ -398,11 +398,11 @@ The Vercel account is connected. Six web projects are linked to GitHub:
 
 | Repository | Vercel project | Latest checked branch preview |
 |---|---|---|
-| SuttonAI | `suttonai` | READY |
+| SuttonAI | [Jdog0924/SuttonAI](https://github.com/Jdog0924/SuttonAI) | Established application | Main includes multi-provider adapters, current security response headers, refined chat/studio UI, accessible labels, and page metadata. Main provider checks passed and the latest production deployment is READY at commit 9241bd5. Design refresh PR #14 is open; two test mismatches were corrected and its CI rerun is pending. Security-hardening PR #13 remains open. Vercel firewall has a 15-request/minute API rate limit; managed XSS/SQLi/RCE rules are in log mode. Attempts to change those WAF actions were rejected with HTTP 402, so they were not changed. |
 | Leaf-Picking-Up-Game | `ivory-dream-zest-island` | READY |
 | Nexus-AI | `nexus-ai` | READY |
 | Day-Trading-Game | `day-trading-game` | READY |
-| Krillion | `krillion` | READY |
+| Krillion | [Jdog0924/Krillion](https://github.com/Jdog0924/Krillion) | Existing original game | Main no longer requests Google Fonts, uses local system font fallbacks, has page metadata, and now has inline-JavaScript CI. Main CI passes and Vercel production deployment is READY at commit e110726. Local-first rebuild PR #2 includes local grading, self-hosted fonts, storage validation, prototype legal pages, and security headers; it remains open and non-mergeable, so review/resolve conflicts before merging. |
 | Kindred-Dating-App | `kindred` | READY |
 
 ClearSpace is a .NET desktop/core project and World-Trace has no web app yet, so neither was forced into Vercel. Preview deployments are protected by Vercel authentication. No temporary public bypass links were created. Build readiness is verified, but full browser interaction and visual QA remain outstanding.
@@ -479,3 +479,16 @@ Vercel's notification still reports the Hobby daily deployment API limit of more
 ### Current verified outcome
 
 SuttonAI workflow failure fixed and latest run is green. Current heads for Kindred, ClearSpace, Krillion, Day-Trading-Game, and Nexus-AI have successful workflow runs. Leaf's current PR head still needs a fresh run and mergeability review. Vercel deployment status remains quota-blocked for new builds.
+
+
+### December 21, 2026
+- Adopted the user's expanded security, privacy, mobile-interruption, accessibility, and anti-generic-design standards for all seven repositories and future apps. The daily development automation was updated with these requirements; no duplicate schedule was created.
+- Day-Trading-Game: fixed the malformed inline-script separator; refined dashboard hierarchy, removed the welcome banner, grouped trade activity by day, and added chart labels. Added an inline-JavaScript syntax check and GitHub Actions workflow. The repository uses SHA-256 Git objects, so CI now configures that object format before checkout. Main CI passed and Vercel production deployment is READY. Crypto-mode PR #3 has a READY preview; final PR validation remains pending.
+- Krillion: removed the remote Google Fonts request, added metadata, and added inline-script CI. Main CI passed and production deployment is READY. The more complete local-first rebuild PR #2 remains open and non-mergeable; do not claim its prototype legal pages are final compliance.
+- SuttonAI: added baseline security headers, refined chat/studio styling and controls, and added page metadata. Main provider checks and production deployment are READY. In design PR #14, corrected the research-context test setup and the cookie-policy filename mismatch; CI rerun is pending. WAF already has a 15/minute API rate limit, while managed XSS/SQLi/RCE rules remain in log mode. Vercel rejected attempts to change these actions with HTTP 402, so no WAF setting was changed.
+- ClearSpace: added read-only duplicate detection using same-size grouping and streamed SHA-256 hashing, with cancellation/progress models and tests. .NET 8 build passed and 7/7 checks passed in GitHub Actions run 50843232530. No file deletion was introduced.
+- Leaf-Picking-Up-Game: confirmed the security/quality preview and CI are READY, but production still points to the older Grok-3D repository. The shared preview OAuth credential requires external auth-broker rotation; do not expose its value or merge affected auth changes before rotation and callback verification.
+- Nexus-AI: latest CI passes and both production and preview deployments are READY. The agent execution path remains a mock.
+- World-Trace: latest CI passes; interactive globe PR #3 and preview are READY, while production is on an earlier commit. Browser and dataset-source verification remain outstanding.
+- Kindred remains outside the seven-project daily development scope. It was checked as a separate Vercel project; no code changes were made in this session.
+- No new GitHub achievement was verified. No secrets, billing settings, provider credentials, or destructive operations were changed.
