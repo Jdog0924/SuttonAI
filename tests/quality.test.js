@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [home, chat, studio, preview, favicon, vercel, privacy, terms, cookies] = await Promise.all([
+const [home, chat, studio, preview, favicon, vercel, privacy, terms, cookiePolicy] = await Promise.all([
   readFile(new URL("../index.html", import.meta.url), "utf8"),
   readFile(new URL("../chat.html", import.meta.url), "utf8"),
   readFile(new URL("../studio.html", import.meta.url), "utf8"),
@@ -11,7 +11,7 @@ const [home, chat, studio, preview, favicon, vercel, privacy, terms, cookies] = 
   readFile(new URL("../vercel.json", import.meta.url), "utf8"),
   readFile(new URL("../privacy.html", import.meta.url), "utf8"),
   readFile(new URL("../terms.html", import.meta.url), "utf8"),
-  readFile(new URL("../cookies.html", import.meta.url), "utf8")
+  readFile(new URL("../cookie-policy.html", import.meta.url), "utf8")
 ]);
 
 test("Landing page has share metadata and a canonical URL", () => {
@@ -84,6 +84,6 @@ test("Prototype legal notices are linked and disclose incomplete launch details"
   assert.match(studio, /href="\/privacy\.html"/);
   assert.match(privacy, /Prototype notice/);
   assert.match(terms, /Prototype terms only/);
-  assert.match(cookies, /Prototype notice/);
+  assert.match(cookiePolicy, /Prototype notice/);
   assert.match(privacy, /Do not submit sensitive information/);
 });
