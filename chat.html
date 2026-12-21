@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Chat, research, write, and work through code with the AI providers you configure in Sutton AI."><meta name="theme-color" content="#f6f6f2"><meta property="og:type" content="website"><meta property="og:title" content="Sutton AI | One workspace, multiple AI providers"><meta property="og:description" content="Chat, research, write, and work through code with the models you configure."><meta property="og:image" content="/og-image.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><title>Sutton AI | Chat</title>
-<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEQUlEQVR42u2bv0vrUBTHz03SKCJWW7X4MyJVLIrQobi42MW/wElxEUQHEQdXQdDdwVV08F9wcHAKghQXB1usWHFXHJTGxKTnDY+b17Tpe7G58dUmBy6EmhP6+Z5z7j33NhL4miH8DCMsb/wp0HUxck0O/08G0sTgjng5H8HbsnE+grdl5MDnxvks+lWsnA/hLSIEJeB3AYhP0z/IgECAQIBAAAAAEDx5qCDA3t4epFIpKJVKEAqFgOd5MAzDch/P8wAAYBiGeV1p1Kfy74ZhwOfnJ4yOjkI6nYanpydXDQGzwfM8Xl9f43dZIpFw9X0F1pEvFAowNDQEiqKAKIqepO37+zuEw2GIx+Pw8PDApCVkEvlcLoeIiKqqehbxt7c3REQcHx9n8r0FVpG/ubmBiYkJ0DTNEvnKundjiqJAe3s7TE1NQT6fZ7opqF9BQcDHx0fbyHuRCZOTk0znLFcZwPM8ZLNZGBkZsY28KIqQzWZdZ8HHxwe0trbC0tIS3N7eerItZFrzuq4jIqIkSch6lfFgfN2JEGIudcVi0QJfLBZRVVUcGxv7CfD1CdDR0VETHhFxZWXlp8BjXdthnudB13XQNA14nrd0aZqmwfPzM6TTabi7u7P4TU9Pw+npKdzf34Mg/J5+ENG2w1tfX4fX19dvOxr68hgcHDTXZVrzlbawsFDll0wmHc/4XV1djVkCTkSgDcvR0RFyHGfxi0QiqOs66rpu+qqqiqqqmte0nDo7OxtXAKci5PN5bGtrs/i1tLSYqwi9r3IloSJ4nAnuHzI8PFxThPIlMh6PW/w4jsPj42NHIniYCWwe9LdMKAeZn5+v8l1bW3PkGw6HG1cAJxMjjfL+/j4SQiy+qVTKBLZrrKgIkUikcQUAABwYGHAkQiaTQVEULb69vb2mT2WP4aEI7Ouqv7/fhLATgYKoqloFI4oiyrJsOy94NDF6M7v29fWZELQ9Lh/0c0TEZDJZ1Wpvb2//U4RoNNq4AgAAxmIxx03P1tZWlf/s7KztveUidHd3f38r/BWLRqOws7MDhJCqg1HaQiuKApIkwcnJCZydnVn8JUkCWZYhFotZ2m7DMMwtdygUAl3XG+NQ1Iuxu7tru+2m5dHT09OYJcBizM3N2cLTEjg/P2+sOYAQwmzMzMz8Ff7q6qpqn/FfBdjY2DBneLqxKd/oOBnUp9a5ImN4dgJsbm5ajsNYWC14WZZZwbMRYHV11TIp0Si6GbWap8vLS5bw7gWohPfCKHwmk2EN706AxcVFRER8eXlhEnW7QYVlWPNsBFheXv62H0AvLi68gq+vE0wkEnB4eAiFQsE83DRfOOA425+yy61UKtlec9yf1xVoZ5fL5eDg4MByX/CSVPCGSCBAIEAgAEMBiI/5SZABgQB/+gHfpX9lBhC/wQclYCMA8VP0a2UA8Qu8E1hsVnCncwBpZvh6AJvu3+d/AaFWd3cYZcmYAAAAAElFTkSuQmCC">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#1c201d;--side:#171b18;--card:#252b26;--bub:#2b322d;--text:#e8eee9;--mut:#9ba79d;--line:#343d36;--g:#244a35}
 
@@ -104,7 +104,7 @@ textarea{line-height:24px;padding:7px 4px}
 .gen img{display:block;max-width:min(100%,420px);border-radius:14px;border:1px solid var(--line)}
 .gen a.cp{display:inline-block;text-decoration:none}
 .ph{width:min(100%,320px);aspect-ratio:1;border-radius:14px;background:#eceee9;background-size:auto;animation:none;display:grid;place-items:center;color:var(--mut);font-size:14px}
-@keyframes sh{to{background-position:-200% 0}}
+
 #incbar{display:none;text-align:center;font-size:13px;padding:8px 14px;background:#f3f3f3;color:#333;border-bottom:1px solid var(--line)}
 body.incog #incbar{display:block}
 body.incog #side{background:var(--side)}
@@ -139,7 +139,7 @@ body.incog #incb{background:#eee;color:#222}
 .modelbar select:focus{border-color:#555}
 .modelbar .hint,.modelbar label,.provider-tag{color:#666}
 .source-list a{color:#333;text-decoration:underline}
-.ph{background:linear-gradient(110deg,#f1f1f1 30%,#e5e5e5 50%,#f1f1f1 70%);color:#666}
+.ph{background:#eceee9;color:#666;animation:none}
 .card{background:#f7f7f7;border-color:#dedede;color:#171717}
 .card:hover{background:#ededed}
 #box{background:#f5f5f5;border-color:#d9d9d9}
