@@ -96,7 +96,7 @@ test("Public pages load external scripts under a script-src self policy", () => 
     ["studio", studio, "/studio.js"]
   ]) {
     assert.ok(html.includes('<script src="' + src + '" defer></script>'), name + " must load its external script");
-    assert.doesNotMatch(html, /<script>([\\s\\S]*?)<\\/script>/i, name + " must not contain inline scripts");
+    assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/i, name + " must not contain inline scripts");
   }
   const config = JSON.parse(vercel);
   const csp = config.headers.flatMap((entry) => entry.headers || []).find((entry) => entry.key === "Content-Security-Policy")?.value || "";
