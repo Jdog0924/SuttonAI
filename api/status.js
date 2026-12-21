@@ -7,5 +7,5 @@ export default function handler(req,res){
   cloudflare:Boolean(process.env.CLOUDFLARE_API_TOKEN?.trim()&&process.env.CLOUDFLARE_ACCOUNT_ID?.trim()),
   openrouter:Boolean(process.env.OPENROUTER_API_KEY),gemini:Boolean(process.env.GEMINI_API_KEY),
   anthropic:Boolean(process.env.ANTHROPIC_API_KEY)
- }});
+ },services:{research:Boolean(process.env.TAVILY_API_KEY?.trim())}});
 }
