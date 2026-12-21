@@ -99,7 +99,7 @@ export default async function handler(req,res){
  const mode=Object.hasOwn(MODE_GUIDANCE,body.mode)?body.mode:"general";
  const incoming=Array.isArray(body.messages)?body.messages:[];
  if(!incoming.length||incoming.length>100)return res.status(400).json({error:"Send between 1 and 100 conversation messages."});
- if(incoming.some(m=>!m||typeof m!=="object"||Array.isArray(m)||!["user","assistant"].includes(m.role)||typeof m.content!=="string"||m.content.length>(mode==="code"?65000:16000)))return res.status(400).json({error:"Messages must contain a user or assistant role and text within the selected mode size limit."});
+ if(incoming.some(m=>!m||typeof m!=="object"||Array.isArray(m)||!["user","assistant"].includes(m.role)||typeof m.content!=="string"||m.content.length>(mode==="code"?65000:16000)))return res.status(400).json({error:"Messages must contain a user or assistant role and text under "+(mode==="code"?"65,000":"16,000")+" characters."});
  if(incoming.some(m=>m.images!==undefined&&(m.role!=="user"||!Array.isArray(m.images)||m.images.length>3||m.images.some(image=>!validImageDataUrl(image)))))return res.status(400).json({error:"Only user messages may include up to three valid PNG, JPEG, WebP, or GIF images."});
  let messages=incoming.slice(-24);
  while(messages.length&&messages[0].role!=="user")messages.shift();
