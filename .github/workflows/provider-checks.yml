@@ -1,37 +1,26 @@
-name: Sutton AI provider checks
+name: Sutton AI checks
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feature/multi-provider-ai"]
+    branches: [main, "design/**", "security/**", "feature/**", "refresh/**"]
+
+permissions:
+  contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
-      - name: Check serverless API syntax
-        run: |
-          node --check api/chat.js
-          node --check api/status.js
-          node --check api/image.js
-          node --check api/research.js
-      - name: Check browser JavaScript syntax
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          html = Path("chat.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.I | re.S)
-          if not scripts:
-              raise SystemExit("No inline scripts found in chat.html")
-          for index, script in enumerate(scripts):
-              Path(f"/tmp/sutton-chat-{index}.mjs").write_text(script, encoding="utf-8")
-          PY
-          for file in /tmp/sutton-chat-*.mjs; do node --check "$file"; done
-      - name: Run provider adapter tests
-        run: node --test tests/providers.test.js
+      - name: Check API and browser JavaScript syntax
+        run: npm run check
+      - name: Run API and frontend regression tests
+        run: npm test
