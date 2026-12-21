@@ -11,7 +11,7 @@ This document records what the current source code does. It is an engineering in
 
 ## Data sent to service providers
 
-- Chat messages and attached images are sent from the Sutton AI server to the selected AI provider. Auto mode selects from providers configured by the maintainer.
+- Chat messages and attached images are sent from the Sutton AI server to the selected AI provider. Auto mode uses Groq only. A different provider is used only when the visitor selects it manually.
 - Research mode sends the search query to Tavily. Selected result excerpts are then supplied to the configured AI provider as context.
 - Image-generation prompts are sent to Cloudflare Workers AI.
 - Voice input uses the browser's SpeechRecognition or webkitSpeechRecognition API when available. The browser may rely on its own speech service. This source does not establish the browser vendor's retention or processing terms.
