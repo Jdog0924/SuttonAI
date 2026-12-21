@@ -39,9 +39,11 @@ The current Development workspace sends the selected file and task to the config
 
 - Store provider credentials only in Vercel environment variables.
 - Do not commit secrets.
-- The API validates request methods, message roles, payload sizes, and image data URL formats.
+- The API validates request methods, message roles, payload sizes, image data URL formats, image prompts, and research queries.
+- Untrusted web excerpts are passed as a separate user message, not elevated into the system prompt. Research uses Tavily basic search to limit unnecessary provider usage.
 - Provider fallback is enabled only for Auto mode. Manually selected providers return their own errors rather than silently switching.
-- Production-grade rate limiting, authenticated accounts, durable server-side memory, sandboxed code execution, and live web research are not implemented yet.
+- Vercel Firewall applies one shared limit of 15 POST requests per minute per IP across `/api/chat`, `/api/research`, and `/api/image`. The Hobby plan permits only one active custom rate-limit rule per project, so this is a basic burst limit, not account-based or distributed abuse protection.
+- Authenticated accounts, durable server-side memory, and sandboxed code execution are not implemented.
 - The existing browser-local chat history and memory are stored in the user's browser, not synced across devices.
 
 ## Local development
