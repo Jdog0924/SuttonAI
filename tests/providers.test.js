@@ -200,3 +200,21 @@ test("Chat provider requests carry an abort timeout", async () => {
   assert.ok(capturedSignal instanceof AbortSignal);
   assert.equal(capturedSignal.aborted, false);
 });
+
+
+test("Chat rejects payloads above Vercel's default 4.5 MB request limit", async () => {
+  restoreEnv();
+  const result = await invoke(chatHandler, {
+    messages: [{ role: "user", content: "x".repeat(4_000_100) }]
+  });
+  assert.equal(result.statusCode, 413);
+});
+
+test("Chat limits image attachments to two per user message", async () => {
+  restoreEnv();
+  const validPng = "data:image/png;base64,iVBORw0KGgo=";
+  const result = await invoke(chatHandler, {
+    messages: [{ role: "user", content: "Inspect these", images: [validPng, validPng, validPng] }]
+  });
+  assert.equal(result.statusCode, 400);
+});
