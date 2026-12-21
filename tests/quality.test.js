@@ -71,7 +71,7 @@ test("All chat provider requests use a bounded timeout", async () => {
   assert.equal((api.match(/await timedFetch\(/g) || []).length, 3);
 });
 
-test("Browser composers enforce the same limits as the API", () => {
+test("Browser composers enforce the same limits as the API", async () => {
   assert.match(chat, /id="in"[^>]*maxlength="16000"/);
   assert.match(await readFile(new URL("../chat.js", import.meta.url), "utf8"), /pending.length>=2/);
   assert.match(chat, /accept="image\/png,image\/jpeg,image\/webp,image\/gif"/);
