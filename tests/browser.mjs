@@ -91,7 +91,20 @@ try {
   await page.locator("#task").waitFor();
   await page.locator("#code").waitFor();
   assert.deepEqual(pageErrors, [], "Sutton AI studio must not throw browser runtime errors.");
-  console.log("Sutton AI browser checks passed: Groq-only Auto, unavailable provider gating, mocked chat, HTML/script-injection safety, and studio loading.");
+
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() { throw new DOMException("Storage disabled for this test", "SecurityError"); }
+    });
+  });
+  await page.goto("http://127.0.0.1:" + address.port + "/chat.html", { waitUntil: "networkidle" });
+  await page.locator("#model").waitFor();
+  await page.locator("#in").fill("Chat should still work without browser storage");
+  await page.locator("#send").click();
+  await page.waitForFunction(() => document.querySelector("#chat")?.textContent.includes("Safe response"));
+  assert.deepEqual(pageErrors, [], "Sutton AI chat must remain usable when browser storage is blocked.");
+  console.log("Sutton AI browser checks passed: Groq-only Auto, provider gating, XSS-safe rendering, studio loading, and blocked-storage resilience.");
 } finally {
   await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));
