@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f6f2"><meta name="description" content="How Sutton AI handles prompts, uploaded images, browser storage, and third-party AI providers."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>Privacy notice | Sutton AI</title><style>
+:root{color-scheme:light;--paper:#f6f6f2;--ink:#171c18;--muted:#606b63;--line:#d8ded7;--green:#244a35}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:850px;margin:auto;padding:42px 24px 70px}.nav{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 850px)/2));gap:15px}
+.brand{font-weight:750;letter-spacing:.08em}.brand a{color:var(--ink);text-decoration:none}.nav a:last-child{color:var(--muted);font-size:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.045em;margin:8px 0 10px}
+h2{font-size:18px;letter-spacing:-.02em;margin:28px 0 8px}
+p,li{color:#4f5a52;font-size:14px}
+p{margin:9px 0}ul{padding-left:20px}li{margin:7px 0}
+.kicker{color:var(--green);font-size:10px;letter-spacing:.15em;text-transform:uppercase;font-weight:750}
+.updated{color:#6b756d;font-size:11px;margin-bottom:26px}
+.notice{padding:13px 15px;border:1px solid var(--line);background:#eff1ec;border-radius:5px;font-size:12px;color:#4f5a52;margin:20px 0}
+footer{max-width:850px;margin:auto;padding:20px 24px 28px;border-top:1px solid var(--line);font-size:11px;color:#667067}
+footer a{color:inherit}
+a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:560px){main{padding:30px 17px 50px}.nav{padding:0 17px}}
+</style></head>
+<body><header class="nav"><div class="brand"><a href="/">SUTTON AI</a></div><a href="/chat.html">Back to workspace</a></header><main><div class="kicker">Sutton AI · Independent project</div><h1>Privacy notice</h1><div class="updated">Last updated: 20 December 2026</div>
+<div class="notice">This is a prototype privacy notice for the current Sutton AI project. It is not a legal opinion or a substitute for a jurisdiction-specific privacy review. Contact and business details still need to be added before a commercial launch.</div>
+<p>Sutton AI is an independent AI workspace. This notice describes the current browser app and its serverless API routes.</p>
+<h2>Information you choose to submit</h2>
+<p>When you use the chat, you may send prompts, conversation context, optional browser-stored memory, and images you attach. The selected mode and model are also sent with the request. If you use Research mode, your search query is sent to Tavily and returned source excerpts are passed to the selected AI provider. If you request image generation, your prompt is sent to Cloudflare Workers AI.</p>
+<h2>AI providers</h2>
+<p>Depending on the model you select and the credentials configured for the deployment, requests may be processed by Groq, OpenAI, NVIDIA, Cloudflare, OpenRouter, Google Gemini, or Anthropic. Those providers process request content under their own terms, privacy notices, retention rules, and account settings. Review the provider you choose before submitting sensitive information.</p>
+<h2>Browser storage</h2>
+<p>The current app stores chat history, optional memory, selected model, selected mode, and theme preferences in your browser's local storage. This information is not synced between devices. Incognito mode prevents the app from saving that chat to its local history, but it does not prevent the selected AI provider or research provider from processing a request.</p>
+<p>You can delete saved conversations and memory in the app. Clearing the site's local storage in your browser also removes locally saved data. See the <a href="/cookie-policy.html">storage notice</a> for more detail.</p>
+<h2>Server-side storage and hosting</h2>
+<p>The current application does not create a server-side account system or a durable server-side conversation database. The hosting platform may process technical request information, such as request metadata and operational logs, as part of providing the service. Do not assume that a prompt sent to an AI provider is private from that provider.</p>
+<h2>Analytics and third-party content</h2>
+<p>The current app source does not include an advertising tracker, analytics script, or third-party font embed. The app does make direct requests to the AI and research providers described above when you use those features. Hosting and infrastructure providers may process ordinary network and security data.</p>
+<h2>Children and sensitive information</h2>
+<p>No age-verification flow is implemented. Do not submit personal information about children, highly sensitive personal information, passwords, payment card details, or confidential material that you are not authorized to share with an AI provider.</p>
+<h2>Your choices</h2>
+<ul><li>Choose whether to use browser-local memory.</li><li>Use Incognito mode to avoid saving a chat in the app's local history.</li><li>Delete local chats and memory or clear the site's browser storage.</li><li>Choose a provider whose privacy and retention settings meet your needs.</li></ul>
+<h2>Contact and updates</h2>
+<p>A verified business address and privacy contact have not yet been published. They must be added before this project is offered commercially. This notice may change as the app adds services or changes its data practices.</p>
+</main><footer><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/cookie-policy.html">Storage</a> · <a href="/">Home</a></footer></body></html>
