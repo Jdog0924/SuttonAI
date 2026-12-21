@@ -116,7 +116,7 @@ async function addFiles(files){
     if(!allowedTypes.has(f.type)){toast("Use a PNG, JPEG, WebP, or GIF image.");continue}
     if(f.size>10*1024*1024){toast("Each image must be 10 MB or smaller.");continue}
     if(pending.length>=2){toast("Up to 2 photos per message");break}
-    try{let full=await shrink(f,1024,.7);if(full.length>1650000)full=await shrink(f,800,.55);if(full.length>1650000){toast("That image is too large after compression.");continue}pending.push({full,thumb:await shrink(f,160,.6)})}catch(e){toast("Could not read that image")}
+    try{let full=await shrink(f,1024,.7);if(full.length>1600000)full=await shrink(f,800,.55);if(full.length>1650000){toast("That image is too large after compression.");continue}pending.push({full,thumb:await shrink(f,160,.6)})}catch(e){toast("Could not read that image")}
   }
   renderPrev();
 }
