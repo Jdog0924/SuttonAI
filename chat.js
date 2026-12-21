@@ -1,7 +1,10 @@
 const $=id=>document.getElementById(id),log=$("log"),inp=$("in"),send=$("send"),chat=$("chat");
+function readSetting(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
+function writeSetting(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
 const modelSelect=$("model"),modeSelect=$("mode");
-modelSelect.value=localStorage.getItem("sutton_model")||"auto";modeSelect.value=localStorage.getItem("sutton_mode")||"general";
-modelSelect.onchange=()=>localStorage.setItem("sutton_model",modelSelect.value);modeSelect.onchange=()=>{localStorage.setItem("sutton_mode",modeSelect.value);toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");};
+modelSelect.value=readSetting("sutton_model","auto");modeSelect.value=readSetting("sutton_mode","general");
+modelSelect.onchange=()=>{if(!writeSetting("sutton_model",modelSelect.value))toast("Browser storage is unavailable. This setting will not persist.");};
+modeSelect.onchange=()=>{if(!writeSetting("sutton_mode",modeSelect.value))toast("Browser storage is unavailable. This setting will not persist.");toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");};
 const modelLabels={"groq-fast":"Groq · Fast","groq-smart":"Groq · Reasoning","openai":"OpenAI · GPT-4.1","nvidia":"NVIDIA · NIM","cloudflare":"Cloudflare · Workers AI","openrouter":"OpenRouter · GPT-4.1","gemini":"Google · Gemini 3.8 Flash","claude":"Anthropic · Claude Sonnet"};
 const modelProviders={"groq-fast":"groq","groq-smart":"groq","openai":"openai","nvidia":"nvidia","cloudflare":"cloudflare","openrouter":"openrouter","gemini":"gemini","claude":"anthropic"};
 let researchReady=false;
@@ -14,12 +17,12 @@ async function refreshProviderStatus(){
   researchReady=data.services?.research===true;
   const researchOption=modeSelect.querySelector("option[value='research']");
   if(researchOption){researchOption.disabled=!researchReady;researchOption.title=researchReady?"":"Research is unavailable until TAVILY_API_KEY is configured";}
-  if(modeSelect.value==="research"&&!researchReady){modeSelect.value="general";localStorage.setItem("sutton_mode","general");toast("Research is unavailable until TAVILY_API_KEY is configured");}
+  if(modeSelect.value==="research"&&!researchReady){modeSelect.value="general";writeSetting("sutton_mode","general");toast("Research is unavailable until TAVILY_API_KEY is configured");}
   for(const [value,label] of Object.entries(modelLabels)){
    const option=modelSelect.querySelector('option[value="'+value+'"]');if(!option)continue;
    const ready=providers[modelProviders[value]]===true;option.disabled=!ready;option.textContent=label+(ready?"":" · Not configured");
   }
-  if(modelSelect.selectedOptions[0]?.disabled){modelSelect.value="auto";localStorage.setItem("sutton_model","auto");if(hint)hint.textContent="Your saved model is unavailable. Auto selected.";}
+  if(modelSelect.selectedOptions[0]?.disabled){modelSelect.value="auto";writeSetting("sutton_model","auto");if(hint)hint.textContent="Your saved model is unavailable. Auto selected.";}
   else{const ready=Object.values(providers).filter(Boolean).length;if(hint)hint.textContent=ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.";}
  }catch(error){researchReady=false;const researchOption=modeSelect.querySelector("option[value=research]");if(researchOption)researchOption.disabled=true;if(hint)hint.textContent="Model availability could not be checked.";}
 }
@@ -240,10 +243,10 @@ $("clearchat").onclick=()=>{
 };
 function applyTheme(light){
  document.body.classList.toggle("light",light);
- localStorage.setItem("sutton_theme",light?"light":"dark");
+ writeSetting("sutton_theme",light?"light":"dark");
  $("themetoggle").textContent=light?"Dark theme":"Light theme";
 }
-applyTheme(localStorage.getItem("sutton_theme")!=="dark");
+applyTheme(readSetting("sutton_theme","light")!=="dark");
 $("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("light"));
 function openShortcuts(){$("shortcutmodal").style.display="flex"}
 function closeShortcuts(){$("shortcutmodal").style.display="none"}
