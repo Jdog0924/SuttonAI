@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sutton AI</title>
+<meta name="description" content="A multi-model AI workspace for chat, research, and image generation.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sutton AI">
+<meta property="og:description" content="Chat, research, and create with multiple AI providers in one workspace.">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEQUlEQVR42u2bv0vrUBTHz03SKCJWW7X4MyJVLIrQobi42MW/wElxEUQHEQdXQdDdwVV08F9wcHAKghQXB1usWHFXHJTGxKTnDY+b17Tpe7G58dUmBy6EmhP6+Z5z7j33NhL4miH8DCMsb/wp0HUxck0O/08G0sTgjng5H8HbsnE+grdl5MDnxvks+lWsnA/hLSIEJeB3AYhP0z/IgECAQIBAAAAAEDx5qCDA3t4epFIpKJVKEAqFgOd5MAzDch/P8wAAYBiGeV1p1Kfy74ZhwOfnJ4yOjkI6nYanpydXDQGzwfM8Xl9f43dZIpFw9X0F1pEvFAowNDQEiqKAKIqepO37+zuEw2GIx+Pw8PDApCVkEvlcLoeIiKqqehbxt7c3REQcHx9n8r0FVpG/ubmBiYkJ0DTNEvnKundjiqJAe3s7TE1NQT6fZ7opqF9BQcDHx0fbyHuRCZOTk0znLFcZwPM8ZLNZGBkZsY28KIqQzWZdZ8HHxwe0trbC0tIS3N7eerItZFrzuq4jIqIkSch6lfFgfN2JEGIudcVi0QJfLBZRVVUcGxv7CfD1CdDR0VETHhFxZWXlp8BjXdthnudB13XQNA14nrd0aZqmwfPzM6TTabi7u7P4TU9Pw+npKdzf34Mg/J5+ENG2w1tfX4fX19dvOxr68hgcHDTXZVrzlbawsFDll0wmHc/4XV1djVkCTkSgDcvR0RFyHGfxi0QiqOs66rpu+qqqiqqqmte0nDo7OxtXAKci5PN5bGtrs/i1tLSYqwi9r3IloSJ4nAnuHzI8PFxThPIlMh6PW/w4jsPj42NHIniYCWwe9LdMKAeZn5+v8l1bW3PkGw6HG1cAJxMjjfL+/j4SQiy+qVTKBLZrrKgIkUikcQUAABwYGHAkQiaTQVEULb69vb2mT2WP4aEI7Ouqv7/fhLATgYKoqloFI4oiyrJsOy94NDF6M7v29fWZELQ9Lh/0c0TEZDJZ1Wpvb2//U4RoNNq4AgAAxmIxx03P1tZWlf/s7KztveUidHd3f38r/BWLRqOws7MDhJCqg1HaQiuKApIkwcnJCZydnVn8JUkCWZYhFotZ2m7DMMwtdygUAl3XG+NQ1Iuxu7tru+2m5dHT09OYJcBizM3N2cLTEjg/P2+sOYAQwmzMzMz8Ff7q6qpqn/FfBdjY2DBneLqxKd/oOBnUp9a5ImN4dgJsbm5ajsNYWC14WZZZwbMRYHV11TIp0Si6GbWap8vLS5bw7gWohPfCKHwmk2EN706AxcVFRER8eXlhEnW7QYVlWPNsBFheXv62H0AvLi68gq+vE0wkEnB4eAiFQsE83DRfOOA425+yy61UKtlec9yf1xVoZ5fL5eDg4MByX/CSVPCGSCBAIEAgAEMBiI/5SZABgQB/+gHfpX9lBhC/wQclYCMA8VP0a2UA8Qu8E1hsVnCncwBpZvh6AJvu3+d/AaFWd3cYZcmYAAAAAElFTkSuQmCC">
 <style>
 :root{--bg:#1c201d;--side:#171b18;--card:#252b26;--bub:#2b322d;--text:#e8eee9;--mut:#9ba79d;--line:#343d36;--g:linear-gradient(135deg,#6f9879,#8fb99a)}
@@ -12,6 +17,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #9fbfa6;outline-offset:3px}
 #side{width:272px;background:var(--side);display:flex;flex-direction:column;padding:12px;gap:6px;flex-shrink:0;transition:transform .25s}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:6px 8px 10px}
 .mark{width:30px;height:30px;border-radius:50%;background:var(--g);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
@@ -487,3 +493,5 @@ render();
 </script>
 </body>
 </html>
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
