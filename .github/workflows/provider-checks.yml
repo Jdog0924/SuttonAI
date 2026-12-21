@@ -24,3 +24,9 @@ jobs:
         run: npm run check
       - name: Run API and frontend regression tests
         run: npm test
+      - name: Install Chromium for browser tests
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run browser interaction tests
+        run: node tests/browser.mjs
