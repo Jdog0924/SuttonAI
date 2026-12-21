@@ -22,7 +22,7 @@ function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 const originalFetch = globalThis.fetch;
-const envKeys = ["GROQ_API_KEY","OPENAI_API_KEY","NVIDIA_API_KEY","CLOUDFLARE_API_TOKEN","CLOUDFLARE_ACCOUNT_ID","OPENROUTER_API_KEY","GEMINI_API_KEY","ANTHROPIC_API_KEY"];
+const envKeys = ["GROQ_API_KEY","OPENAI_API_KEY","NVIDIA_API_KEY","CLOUDFLARE_API_TOKEN","CLOUDFLARE_ACCOUNT_ID","OPENROUTER_API_KEY","GEMINI_API_KEY","ANTHROPIC_API_KEY","TAVILY_API_KEY"];
 const originalEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
 function restoreEnv() {
   for (const key of envKeys) {
@@ -123,8 +123,34 @@ test("Chat accepts only bounded image data URLs on user messages", async () => {
   const assistantImage = await invoke(chatHandler, {
     messages: [{ role: "user", content: "Hello" }, { role: "assistant", content: "Hi", images: ["data:image/png;base64,aGVsbG8="] }]
   });
+  const spoofedImage = await invoke(chatHandler, {
+    messages: [{ role: "user", content: "Inspect this", images: ["data:image/png;base64,aGVsbG8="] }]
+  });
   assert.equal(invalid.statusCode, 400);
   assert.equal(assistantImage.statusCode, 400);
+  assert.equal(spoofedImage.statusCode, 400, "valid MIME labels must match actual file signatures");
+});
+
+test("Chat accepts a bounded development workspace payload", async () => {
+  restoreEnv();
+  process.env.GROQ_API_KEY = "groq-test";
+  globalThis.fetch = async () => jsonResponse({ choices: [{ message: { content: "reviewed" } }] });
+  const result = await invoke(chatHandler, {
+    mode: "code",
+    model: "groq-fast",
+    messages: [{ role: "user", content: "x".repeat(60000) }]
+  });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.payload.reply, "reviewed");
+});
+
+test("Status endpoint reports research availability without exposing its key", async () => {
+  restoreEnv();
+  process.env.TAVILY_API_KEY = "tavily-test-secret";
+  const result = await invoke(statusHandler, {}, "GET");
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.payload.services.research, true);
+  assert.equal(JSON.stringify(result.payload).includes("tavily-test-secret"), false);
 });
 
 test("Chat response includes no-store and browser security headers", async () => {
