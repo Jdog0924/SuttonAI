@@ -11,9 +11,55 @@ const types = {
   ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml"
 };
+let chatRequests = 0;
+const receivedPayloads = [];
 const server = createServer(async (req, res) => {
+  const pathname = new URL(req.url || "/", "http://127.0.0.1").pathname;
+  if (pathname === "/api/status") {
+    res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    res.end(JSON.stringify({
+      providers: { groq: true, openai: false, nvidia: false, cloudflare: false, openrouter: false, gemini: false, anthropic: false },
+      services: { research: false }
+    }));
+    return;
+  }
+  if (pathname === "/api/chat" && req.method === "POST") {
+    let raw = "";
+    req.setEncoding("utf8");
+    req.on("data", chunk => { raw += chunk; });
+    req.on("end", () => {
+      const payload = JSON.parse(raw);
+      receivedPayloads.push(payload);
+      chatRequests += 1;
+      if (payload.stream !== true || payload.model !== "auto") {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "The browser test expects Groq Auto streaming." }));
+        return;
+      }
+      res.writeHead(200, {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-cache, no-transform",
+        connection: "keep-alive"
+      });
+      if (chatRequests === 1) {
+        res.write('data: {"delta":"<script>window.__suttonXss = 1</script>Partial"}\n\n');
+        const timer = setTimeout(() => {
+          if (!res.writableEnded && !res.destroyed) {
+            res.write('data: {"delta":" should not arrive"}\n\n');
+            res.write('data: {"done":true,"provider":"groq","model":"mock","label":"Groq · Fast","mode":"general"}\n\n');
+            res.end();
+          }
+        }, 5000);
+        res.on("close", () => clearTimeout(timer));
+      } else {
+        res.write('data: {"delta":"Safe response"}\n\n');
+        res.write('data: {"done":true,"provider":"groq","model":"mock","label":"Groq · Fast","mode":"general"}\n\n');
+        res.end();
+      }
+    });
+    return;
+  }
   try {
-    const pathname = new URL(req.url, "http://127.0.0.1").pathname;
     const relative = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
     const file = resolve(root, "." + relative);
     if (file !== root && !file.startsWith(root + sep)) {
@@ -28,69 +74,60 @@ const server = createServer(async (req, res) => {
   }
 });
 
-await new Promise((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
+await new Promise((resolveListen, reject) => {
+  server.once("error", reject);
+  server.listen(0, "127.0.0.1", resolveListen);
+});
 const address = server.address();
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage();
+const page = await browser.newPage({ viewport: { width: 1280, height: 820 } });
 const pageErrors = [];
-let receivedPayload;
-page.on("pageerror", (error) => pageErrors.push(error.message));
-await page.route("**/api/status", async (route) => {
-  await route.fulfill({
-    status: 200,
-    contentType: "application/json",
-    body: JSON.stringify({
-      providers: {
-        groq: true,
-        openai: false,
-        nvidia: false,
-        cloudflare: false,
-        openrouter: false,
-        gemini: false,
-        anthropic: false
-      },
-      services: { research: false }
-    })
-  });
-});
-await page.route("**/api/chat", async (route) => {
-  receivedPayload = route.request().postDataJSON();
-  await route.fulfill({
-    status: 200,
-    contentType: "application/json",
-    body: JSON.stringify({
-      reply: "<script>window.__suttonXss = 1</script>Safe response",
-      label: "Groq · Fast",
-      provider: "groq",
-      model: "openai/gpt-oss-20b",
-      mode: "general"
-    })
-  });
+const externalRequests = [];
+page.on("pageerror", error => pageErrors.push(error.message));
+page.on("request", request => {
+  const url = new URL(request.url());
+  if (url.hostname !== "127.0.0.1" && url.protocol !== "data:") externalRequests.push(request.url());
 });
 
 try {
-  await page.goto("http://127.0.0.1:" + address.port + "/chat.html", { waitUntil: "networkidle" });
+  const base = "http://127.0.0.1:" + address.port;
+  await page.goto(base + "/chat.html", { waitUntil: "networkidle" });
   await page.locator("#model").waitFor();
   assert.equal(await page.locator("#model").inputValue(), "auto");
   assert.equal(await page.locator('#model option[value="openai"]').isDisabled(), true);
   assert.equal(await page.locator('#mode option[value="research"]').isDisabled(), true);
+  assert.equal(await page.locator("body").evaluate(el => el.classList.contains("light")), true);
+  assert.equal(await page.locator("#stop").isHidden(), true);
 
-  await page.locator("#in").fill("Test the chat interface");
+  await page.locator("#in").fill("Test a stoppable streaming response");
   await page.locator("#send").click();
-  await page.waitForFunction(() => document.querySelector("#chat")?.textContent.includes("Safe response"));
-  assert.equal(receivedPayload.model, "auto");
-  assert.equal(receivedPayload.mode, "general");
-  assert.ok(receivedPayload.messages.some((message) => message.role === "user" && message.content === "Test the chat interface"));
-
-  assert.equal(await page.evaluate(() => window.__suttonXss), undefined, "Assistant HTML must not execute as script.");
+  await page.locator("#stop").waitFor({ state: "visible" });
+  await page.getByText("Partial", { exact: false }).waitFor();
+  await page.locator("#stop").click();
+  await page.locator("#stop").waitFor({ state: "hidden" });
+  const saved = await page.evaluate(() => localStorage.getItem("sutton_chats"));
+  assert.match(saved || "", /Partial/, "Partial streamed output should be saved locally.");
+  assert.match(saved || "", /Stopped/, "Stopped responses should be marked in chat history.");
+  assert.equal(await page.evaluate(() => window.__suttonXss), undefined, "Streamed assistant HTML must not execute.");
   assert.equal(await page.locator("#chat script").count(), 0);
-  assert.match(await page.locator("#chat").textContent(), /<script>window\.__suttonXss = 1<\/script>/);
-  assert.deepEqual(pageErrors, [], "Sutton AI chat must not throw browser runtime errors.");
+  assert.match(await page.locator("#chat").textContent(), /<script>window\.__suttonXss = 1<\/script>Partial/);
 
-  await page.goto("http://127.0.0.1:" + address.port + "/studio.html", { waitUntil: "networkidle" });
+  await page.reload();
+  await page.locator("#model").waitFor();
+  await page.locator("#list .ci").first().click();
+  await page.getByText("Partial", { exact: false }).waitFor();
+  await page.locator("#in").fill("Complete a second response");
+  await page.locator("#send").click();
+  await page.getByText("Safe response", { exact: false }).waitFor();
+  assert.equal(await page.locator("#log .provider-tag").last().textContent(), "Groq · Fast");
+  assert.equal(receivedPayloads[0].model, "auto");
+  assert.equal(receivedPayloads[0].stream, true);
+  assert.ok(receivedPayloads[0].messages.some(message => message.role === "user" && message.content === "Test a stoppable streaming response"));
+  assert.equal(chatRequests, 2);
+
+  await page.goto(base + "/studio.html", { waitUntil: "networkidle" });
   await page.locator("#task").waitFor();
   await page.locator("#code").waitFor();
-  assert.deepEqual(pageErrors, [], "Sutton AI studio must not throw browser runtime errors.");
 
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", {
@@ -98,14 +135,20 @@ try {
       get() { throw new DOMException("Storage disabled for this test", "SecurityError"); }
     });
   });
-  await page.goto("http://127.0.0.1:" + address.port + "/chat.html", { waitUntil: "networkidle" });
+  await page.goto(base + "/chat.html", { waitUntil: "networkidle" });
   await page.locator("#model").waitFor();
   await page.locator("#in").fill("Chat should still work without browser storage");
   await page.locator("#send").click();
-  await page.waitForFunction(() => document.querySelector("#chat")?.textContent.includes("Safe response"));
-  assert.deepEqual(pageErrors, [], "Sutton AI chat must remain usable when browser storage is blocked.");
-  console.log("Sutton AI browser checks passed: Groq-only Auto, provider gating, XSS-safe rendering, studio loading, and blocked-storage resilience.");
+  await page.getByText("Safe response", { exact: false }).waitFor();
+  assert.equal(chatRequests, 3);
+  assert.deepEqual(pageErrors, [], "Sutton AI pages must not throw browser runtime errors.");
+  assert.deepEqual(externalRequests, [], "Mocked chat must not contact third-party services.");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
+  assert.ok(mobile.content <= mobile.viewport, "Sutton AI must not scroll horizontally on mobile.");
+  console.log("Sutton AI browser checks passed: Groq-only streaming, Stop, partial persistence, XSS safety, studio loading, blocked storage, and mobile layout.");
 } finally {
   await browser.close();
-  await new Promise((resolveClose) => server.close(resolveClose));
+  await new Promise(resolveClose => server.close(resolveClose));
 }
