@@ -41,8 +41,9 @@ test("Public pages avoid remote font dependencies", () => {
   assert.doesNotMatch(studio, /\bInter\b/);
 });
 
-test("Chat defaults to the light theme and validates upload types", () => {
-  assert.match(chat, /applyTheme\(localStorage\.getItem\("sutton_theme"\)!=="dark"\)/);
+test("Chat defaults to the light theme and validates upload types", async () => {
+  const chatJs = await readFile(new URL("../chat.js", import.meta.url), "utf8");
+  assert.match(chatJs, /applyTheme\(localStorage\.getItem\("sutton_theme"\)!=="dark"\)/);
   assert.match(chat, /image\/jpeg/);
   assert.match(chat, /image\/png/);
   assert.match(chat, /image\/webp/);
@@ -60,9 +61,10 @@ test("Vercel response headers are configured as valid JSON", () => {
 
 test("Research mode is disabled when the research provider is not configured", async () => {
   const status = await readFile(new URL("../api/status.js", import.meta.url), "utf8");
+  const chatJs = await readFile(new URL("../chat.js", import.meta.url), "utf8");
   assert.match(status, /services:\s*\{\s*research:\s*Boolean\(process\.env\.TAVILY_API_KEY/);
-  assert.match(chat, /researchOption\.disabled=!researchReady/);
-  assert.match(chat, /Research is unavailable until TAVILY_API_KEY is configured/);
+  assert.match(chatJs, /researchOption\.disabled=!researchReady/);
+  assert.match(chatJs, /Research is unavailable until TAVILY_API_KEY is configured/);
 });
 
 test("All chat provider requests use a bounded timeout", async () => {
