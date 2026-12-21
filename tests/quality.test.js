@@ -87,3 +87,24 @@ test("Prototype legal notices are linked and disclose incomplete launch details"
   assert.match(cookiePolicy, /Prototype notice/);
   assert.match(privacy, /Do not submit sensitive information/);
 });
+
+
+test("Public pages load external scripts under a script-src self policy", () => {
+  for (const [name, html, src] of [
+    ["home", home, "/landing.js"],
+    ["chat", chat, "/chat.js"],
+    ["studio", studio, "/studio.js"]
+  ]) {
+    assert.ok(html.includes('<script src="' + src + '" defer></script>'), name + " must load its external script");
+    assert.doesNotMatch(html, /<script>([\\s\\S]*?)<\\/script>/i, name + " must not contain inline scripts");
+  }
+  const config = JSON.parse(vercel);
+  const csp = config.headers.flatMap((entry) => entry.headers || []).find((entry) => entry.key === "Content-Security-Policy")?.value || "";
+  assert.match(csp, /script-src 'self';/);
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
+});
+
+test("Provider usage costs are disclosed near the model selector", () => {
+  assert.match(chat, /Auto uses Groq only/);
+  assert.match(chat, /may incur usage charges/);
+});
