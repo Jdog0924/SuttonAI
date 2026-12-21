@@ -72,7 +72,7 @@ test("Research mode is disabled when the research provider is not configured", a
 test("All chat provider requests use a bounded timeout", async () => {
   const api = await readFile(new URL("../api/chat.js", import.meta.url), "utf8");
   assert.match(api, /AbortSignal\.timeout\(30000\)/);
-  assert.equal((api.match(/await timedFetch\(/g) || []).length, 3);
+  assert.equal((api.match(/await timedFetch\(/g) || []).length, 4);
 });
 
 test("Browser composers enforce the same limits as the API", async () => {
@@ -112,4 +112,16 @@ test("Public pages load external scripts under a script-src self policy", () => 
 test("Provider usage costs are disclosed near the model selector", () => {
   assert.match(chat, /Auto uses Groq only/);
   assert.match(chat, /may incur usage charges/);
+});
+test("Groq streaming is available in Auto and can be stopped safely", async () => {
+  const api = await readFile(new URL("../api/chat.js", import.meta.url), "utf8");
+  const chatJs = await readFile(new URL("../chat.js", import.meta.url), "utf8");
+  assert.match(api, /async function streamCompatible/);
+  assert.match(api, /body\.stream===true/);
+  assert.match(api, /provider:"groq"/);
+  assert.match(chatJs, /async function readSuttonStream/);
+  assert.match(chatJs, /activeController\.abort\(\)/);
+  assert.match(chatJs, /visibilitychange/);
+  assert.match(chat, /id="stop"[^>]*aria-label="Stop response"/);
+  assert.match(chatJs, /modelSelect\.value==="auto"\|\|modelSelect\.value\.startsWith\("groq-"\)/);
 });
