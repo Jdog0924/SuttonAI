@@ -7,7 +7,18 @@ const MODE_GUIDANCE = {
 };
 const timedFetch=(url,options={})=>fetch(url,{...options,signal:options.signal??AbortSignal.timeout(30000)});
 function setApiHeaders(res){res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");res.setHeader("Cross-Origin-Resource-Policy","same-origin")}
-function validImageDataUrl(value){return typeof value==="string"&&value.length<=2500000&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(value)}
+function validImageDataUrl(value){
+ if(typeof value!=="string"||value.length>2500000)return false;
+ const match=/^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(value);
+ if(!match)return false;
+ const bytes=Buffer.from(match[2],"base64");
+ if(bytes.length===0||bytes.length>1800000)return false;
+ const mime=match[1].toLowerCase();
+ if(mime==="png")return bytes.length>=8&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+ if(mime==="jpeg")return bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+ if(mime==="gif")return bytes.length>=6&&["GIF87a","GIF89a"].includes(bytes.subarray(0,6).toString("ascii"));
+ return bytes.length>=12&&bytes.subarray(0,4).toString("ascii")==="RIFF"&&bytes.subarray(8,12).toString("ascii")==="WEBP";
+}
 const MODELS = {
  auto:{provider:"auto",model:"auto",label:"Auto · Groq only"},
  "groq-fast":{provider:"groq",model:process.env.GROQ_FAST_MODEL||"openai/gpt-oss-20b",label:"Groq · Fast",images:true},
