@@ -85,9 +85,10 @@ export default async function handler(req,res){
  let bodyBytes;
  try{bodyBytes=Buffer.byteLength(JSON.stringify(body),"utf8")}catch{return res.status(400).json({error:"Invalid request body."})}
  if(bodyBytes>8000000)return res.status(413).json({error:"Request is too large. Reduce the number or size of attached images."});
+ const mode=Object.hasOwn(MODE_GUIDANCE,body.mode)?body.mode:"general";
  const incoming=Array.isArray(body.messages)?body.messages:[];
  if(!incoming.length||incoming.length>100)return res.status(400).json({error:"Send between 1 and 100 conversation messages."});
- if(incoming.some(m=>!m||typeof m!=="object"||Array.isArray(m)||!["user","assistant"].includes(m.role)||typeof m.content!=="string"||m.content.length>16000))return res.status(400).json({error:"Messages must contain a user or assistant role and text under 16,000 characters."});
+ if(incoming.some(m=>!m||typeof m!=="object"||Array.isArray(m)||!["user","assistant"].includes(m.role)||typeof m.content!=="string"||m.content.length>(mode==="code"?65000:16000)))return res.status(400).json({error:"Messages must contain a user or assistant role and text within the selected mode size limit."});
  if(incoming.some(m=>m.images!==undefined&&(m.role!=="user"||!Array.isArray(m.images)||m.images.length>3||m.images.some(image=>!validImageDataUrl(image)))))return res.status(400).json({error:"Only user messages may include up to three valid PNG, JPEG, WebP, or GIF images."});
  let messages=incoming.slice(-24);
  while(messages.length&&messages[0].role!=="user")messages.shift();
@@ -102,7 +103,6 @@ export default async function handler(req,res){
   }
   return {role:m.role,content:m.content};
  });
- const mode=Object.hasOwn(MODE_GUIDANCE,body.mode)?body.mode:"general";
  const requested=typeof body.model==="string"?body.model:"auto";
  if(requested!=="auto"&&!Object.hasOwn(MODELS,requested))return res.status(400).json({error:"Unknown model selection."});
  const memory=Array.isArray(body.memory)?body.memory.filter(x=>typeof x==="string").slice(0,30).map(x=>x.slice(0,200)):[];
