@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),log=$("log"),inp=$("in"),send=$("send"),chat=$("chat");
+const $=id=>document.getElementById(id),log=$("log"),inp=$("in"),send=$("send"),stop=$("stop"),chat=$("chat");
 function readSetting(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function writeSetting(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
 const modelSelect=$("model"),modeSelect=$("mode");
@@ -30,8 +30,10 @@ refreshProviderStatus();
 const CARDS=[["Explain something","Break down a tricky topic simply","Explain how compound interest works in simple terms"],["Write for me","Draft an email, essay, or post","Help me write a professional email asking for a meeting"],["Plan it out","Build a schedule or step-by-step plan","Help me plan a productive weekly schedule"],["Fix my code","Debug or write a script","Write a Python script that renames all files in a folder"],["Make an image","Describe it and I will draw it","Create an image of a glowing futuristic city at sunset"],["Brainstorm ideas","Get creative project or business ideas","Give me 10 creative side project ideas"]];
 let incog=false;
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
-let chats=load("sutton_chats",[]).filter(c=>c.msgs&&c.msgs.length),mem=load("sutton_mem",[]),cur=null,busy=false;
+let chats=load("sutton_chats",[]).filter(c=>c.msgs&&c.msgs.length),mem=load("sutton_mem",[]),cur=null,busy=false,activeController=null,activeAssistantMessage=null;
 function save(){try{localStorage.setItem("sutton_chats",JSON.stringify(chats.map(c=>({...c,msgs:c.msgs.map(m=>{const {full,fullImg,...r}=m;return r})}))));localStorage.setItem("sutton_mem",JSON.stringify(mem))}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});
+window.addEventListener("pagehide",()=>{if(activeAssistantMessage)activeAssistantMessage.providerLabel="Sutton AI · Interrupted";save();if(activeController)activeController.abort()});
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function md(t){return esc(t).split("```").map((p,i)=>i%2?"<pre><code>"+p.replace(/^\w*\n/,"")+"</code></pre>":p.replace(/^#{1,6} (.+)$/gm,"<b>$1</b>").replace(/^[ \t]*[-*] /gm,"\u2022 ").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")).join("")}
 function toast(t){const e=$("toast");e.textContent=t;e.className="show";setTimeout(()=>e.className="",2200)}
@@ -105,10 +107,28 @@ async function fillImg(box,prompt,am){
   }catch(e){box.textContent="Sorry, I couldn't create that image ("+e.message+")."}
   chat.scrollTop=chat.scrollHeight;
 }
-async function reveal(b,t){
-  const w=t.split(/(\s+)/),step=4,d=Math.max(8,Math.min(45,Math.floor(12000/(w.length/step))));let s="";
-  for(let i=0;i<w.length;i++){s+=w[i];if(i%step===0){b.innerHTML=md(s);chat.scrollTop=chat.scrollHeight;await new Promise(r=>setTimeout(r,d))}}
-  b.innerHTML=md(t);chat.scrollTop=chat.scrollHeight;
+async function readSuttonStream(response,onDelta){
+ const reader=response.body?.getReader();
+ if(!reader)throw new Error("The streaming response was empty.");
+ const decoder=new TextDecoder();let buffer="",reply="",meta={};
+ const parseFrame=frame=>{
+  const data=frame.split(/\\r?\\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\\n");
+  if(!data)return;
+  let event;try{event=JSON.parse(data)}catch{return}
+  if(event.error){const error=new Error(event.error);error.partialReply=reply;throw error}
+  if(typeof event.delta==="string"){reply+=event.delta;onDelta(reply)}
+  if(event.done)meta=event;
+ };
+ while(true){
+  const {value,done}=await reader.read();
+  buffer+=decoder.decode(value||new Uint8Array(),{stream:!done});
+  const frames=buffer.split(/\\r?\\n\\r?\\n/);buffer=frames.pop()||"";
+  for(const frame of frames)parseFrame(frame);
+  if(done)break;
+ }
+ if(buffer.trim())parseFrame(buffer);
+ if(!meta.done){const error=new Error("The response stream ended unexpectedly.");error.partialReply=reply;throw error}
+ return {...meta,reply};
 }
 let pending=[];
 function imgStrip(th){const d=document.createElement("div");d.className="uimgs";th.forEach(u=>{const i=document.createElement("img");i.src=u;d.appendChild(i)});return d}
@@ -129,59 +149,86 @@ function renderPrev(){
   send.disabled=busy||(!inp.value.trim()&&!pending.length);
 }
 async function go(){
-  const text=inp.value.trim();if((!text&&!pending.length)||busy)return;
-  const selectedMode=modeSelect.value;
-  if(selectedMode==="research"&&!researchReady){toast("Research is unavailable until TAVILY_API_KEY is configured");return;}
-  const modeLabel=modeSelect.selectedOptions[0]?.textContent||"General";
-  if(listening){rec.onresult=null;try{rec.abort()}catch(e){}}
-  const imgs=pending;pending=[];renderPrev();
-  if(!cur){cur={id:String(Date.now()),title:(text||"Photo chat").slice(0,40),msgs:[]};if(!incog)chats.unshift(cur)}
-  if(!cur.msgs.length)log.innerHTML="";
-  busy=true;send.disabled=true;inp.value="";inp.style.height="auto";
-  const m={role:"user",content:text||"Take a look at this image."};
-  if(imgs.length){m.thumbs=imgs.map(i=>i.thumb);m.full=imgs.map(i=>i.full)}
-  cur.msgs.push(m);
-  const ur=add("user",esc(m.content));if(m.thumbs)ur.c.insertBefore(imgStrip(m.thumbs),ur.b);
-  renderList();
-  const r=add("assistant",'<span class="dots"><i></i><i></i><i></i></span>');
-  const keep=new Set(cur.msgs.map((x,i)=>x.full?i:-1).filter(i=>i>=0).slice(-2));
-  const payload=cur.msgs.map((x,i)=>keep.has(i)?{role:x.role,content:x.content,images:x.full}:{role:x.role,content:x.content+(x.thumbs?" [a photo was attached here]":"")+(x.genImg?" [an image was generated here]":"")});
-  try{
-    let researchSources=[],researchContext="";
-    if(selectedMode==="research"){
-      const search=await fetch("/api/research",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:text})});
-      const found=await search.json();if(!search.ok)throw new Error(found.error||"Research search failed.");
-      researchSources=found.sources||[];
-      researchContext=researchSources.map((source,i)=>"["+String(i+1)+"] "+source.title+"\nURL: "+source.url+"\nDate: "+(source.publishedDate||"Not provided")+"\nExtract: "+source.content).join("\n\n");
-    }
-    const res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:payload,memory:incog?[]:mem,model:modelSelect.value,mode:selectedMode,researchContext})});
-    const d=await res.json();
-    if(!res.ok)throw new Error(d.error||"Something went wrong");
-    let [reply,ip]=splitImg(learn(d.reply));
-    if(!reply)reply=ip?"Sure, creating that now!":"Sorry, I could not answer that. Try rephrasing.";
-    const am={role:"assistant",content:reply,providerLabel:(d.label||"Sutton AI")+" · "+modeLabel,sources:researchSources};cur.msgs.push(am);
-    await reveal(r.b,reply);
-    let box=null;
-    if(ip){box=document.createElement("div");box.className="gen";box.innerHTML='<div class="ph">Creating your image...</div>';r.c.appendChild(box)}
-    addCopy(r.c,reply);
-    const providerTag=document.createElement("div");providerTag.className="provider-tag";providerTag.textContent=d.label||"Sutton AI";r.c.appendChild(providerTag);
-    if(ip)await fillImg(box,ip,am);
-  }catch(e){r.b.textContent="Error: "+e.message;cur.msgs.pop();inp.value=text;pending=imgs;renderPrev()}
-  save();busy=false;renderPrev();renderList();
-}
-function renderMem(){
-  const l=$("mlist");l.innerHTML="";
-  if(!mem.length){const p=document.createElement("p");p.textContent='Nothing saved yet. Try saying "remember that I like short answers".';l.appendChild(p)}
-  mem.forEach((f,i)=>{
-    const d=document.createElement("div");d.className="mi";
-    const s=document.createElement("span");s.textContent=f;
-    const x=document.createElement("button");x.textContent="\u00d7";x.onclick=()=>{mem.splice(i,1);save();renderMem()};
-    d.append(s,x);l.appendChild(d);
-  });
+ const text=inp.value.trim();if((!text&&!pending.length)||busy)return;
+ const selectedMode=modeSelect.value;
+ if(selectedMode==="research"&&!researchReady){toast("Research is unavailable until TAVILY_API_KEY is configured");return;}
+ const modeLabel=modeSelect.selectedOptions[0]?.textContent||"General";
+ if(listening){rec.onresult=null;try{rec.abort()}catch(e){}}
+ const imgs=pending;pending=[];renderPrev();
+ if(!cur){cur={id:String(Date.now()),title:(text||"Photo chat").slice(0,40),msgs:[]};if(!incog)chats.unshift(cur)}
+ if(!cur.msgs.length)log.innerHTML="";
+ busy=true;send.disabled=true;stop.hidden=false;stop.disabled=false;stop.title="Stop response";
+ activeController=new AbortController();activeAssistantMessage=null;
+ inp.value="";inp.style.height="auto";
+ const m={role:"user",content:text||"Take a look at this image."};
+ if(imgs.length){m.thumbs=imgs.map(i=>i.thumb);m.full=imgs.map(i=>i.full)}
+ cur.msgs.push(m);
+ const ur=add("user",esc(m.content));if(m.thumbs)ur.c.insertBefore(imgStrip(m.thumbs),ur.b);
+ renderList();
+ const r=add("assistant",'<span class="dots"><i></i><i></i><i></i></span>');
+ const keep=new Set(cur.msgs.map((x,i)=>x.full?i:-1).filter(i=>i>=0).slice(-2));
+ const payload=cur.msgs.map((x,i)=>keep.has(i)?{role:x.role,content:x.content,images:x.full}:{role:x.role,content:x.content+(x.thumbs?" [a photo was attached here]":"")+(x.genImg?" [an image was generated here]":"")});
+ let assistantMessage=null;
+ try{
+  let researchSources=[],researchContext="";
+  if(selectedMode==="research"){
+   const search=await fetch("/api/research",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:text}),signal:activeController.signal});
+   const found=await search.json();if(!search.ok)throw new Error(found.error||"Research search failed.");
+   researchSources=found.sources||[];
+   researchContext=researchSources.map((source,i)=>"["+String(i+1)+"] "+source.title+"\nURL: "+source.url+"\nDate: "+(source.publishedDate||"Not provided")+"\nExtract: "+source.content).join("\n\n");
+  }
+  assistantMessage={role:"assistant",content:"",providerLabel:"Sutton AI · "+modeLabel,sources:researchSources};
+  cur.msgs.push(assistantMessage);activeAssistantMessage=assistantMessage;
+  const streamRequested=modelSelect.value==="auto"||modelSelect.value.startsWith("groq-");
+  const res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:payload,memory:incog?[]:mem,model:modelSelect.value,mode:selectedMode,researchContext,stream:streamRequested}),signal:activeController.signal});
+  if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||"Something went wrong")}
+  let d;
+  if((res.headers.get("content-type")||"").toLowerCase().includes("text/event-stream")){
+   let lastSaved=0;
+   d=await readSuttonStream(res,partial=>{
+    assistantMessage.content=partial;r.b.textContent=partial;chat.scrollTop=chat.scrollHeight;
+    const now=Date.now();if(!incog&&now-lastSaved>400){save();lastSaved=now}
+   });
+  }else d=await res.json();
+  let [reply,ip]=splitImg(learn(d.reply||""));
+  if(!reply)reply=ip?"Sure, creating that now!":"Sorry, I could not answer that. Try rephrasing.";
+  assistantMessage.content=reply;
+  assistantMessage.providerLabel=(d.label||"Sutton AI")+" · "+modeLabel;
+  assistantMessage.sources=researchSources;
+  r.b.innerHTML=md(reply);chat.scrollTop=chat.scrollHeight;
+  activeAssistantMessage=null;activeController=null;stop.hidden=true;
+  let box=null;
+  if(ip){box=document.createElement("div");box.className="gen";box.innerHTML='<div class="ph">Creating your image...</div>';r.c.appendChild(box)}
+  addCopy(r.c,reply);
+  const providerTag=document.createElement("div");providerTag.className="provider-tag";providerTag.textContent=d.label||"Sutton AI";r.c.appendChild(providerTag);
+  if(ip)await fillImg(box,ip,assistantMessage);
+ }catch(e){
+  const aborted=e.name==="AbortError"||activeController?.signal.aborted;
+  const partial=assistantMessage?.content||e.partialReply||"";
+  if(aborted||e.partialReply){
+   if(partial){
+    if(assistantMessage){assistantMessage.content=partial;assistantMessage.providerLabel="Sutton AI · "+(aborted?"Stopped":"Interrupted")}
+    r.b.textContent=partial;addCopy(r.c,partial);
+    const tag=document.createElement("div");tag.className="provider-tag";tag.textContent=aborted?"Stopped":"Interrupted";r.c.appendChild(tag);
+   }else{
+    if(assistantMessage){const ai=cur.msgs.indexOf(assistantMessage);if(ai>=0)cur.msgs.splice(ai,1)}
+    const ui=cur.msgs.lastIndexOf(m);if(ui>=0)cur.msgs.splice(ui,1);
+    r.b.textContent="Response stopped before a reply arrived.";inp.value=text;pending=imgs;renderPrev();
+   }
+  }else{
+   if(assistantMessage){const ai=cur.msgs.indexOf(assistantMessage);if(ai>=0)cur.msgs.splice(ai,1)}
+   const ui=cur.msgs.lastIndexOf(m);if(ui>=0)cur.msgs.splice(ui,1);
+   r.b.textContent="Error: "+e.message;inp.value=text;pending=imgs;renderPrev();
+  }
+ }finally{
+  save();busy=false;activeController=null;activeAssistantMessage=null;stop.hidden=true;stop.disabled=false;stop.title="Stop response";
+  renderPrev();renderList();
+ }
 }
 inp.addEventListener("input",()=>{inp.style.height="auto";inp.style.height=inp.scrollHeight+"px";renderPrev()});
 inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();go()}});
 send.onclick=go;
+stop.onclick=()=>{if(activeController&&!activeController.signal.aborted){stop.disabled=true;stop.title="Stopping response…";activeController.abort()}};
 $("attach").onclick=()=>$("file").click();
 $("file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 inp.addEventListener("paste",e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])];if(f.length){e.preventDefault();addFiles(f)}});
