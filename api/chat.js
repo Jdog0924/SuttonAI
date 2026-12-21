@@ -89,6 +89,64 @@ async function runProvider(c,messages,system,hasImage=false){
  if(p==="anthropic")return callAnthropic({key:process.env.ANTHROPIC_API_KEY,model:c.model,messages,system});
  throw new Error("Unsupported AI provider.");
 }
+async function streamCompatible({key,base,model,messages,system,res,mode,label}){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(new Error("Provider request timed out.")),30000);
+ let disconnected=false;
+ const onClose=()=>{disconnected=true;controller.abort(new Error("Client disconnected."));};
+ if(typeof res.on==="function")res.on("close",onClose);
+ const emit=payload=>{if(!disconnected&&!res.writableEnded)res.write("data: "+JSON.stringify(payload)+"\n\n");};
+ try{
+  const response=await timedFetch(base.replace(/\/$/,"")+"/chat/completions",{
+   method:"POST",
+   headers:{"content-type":"application/json",authorization:"Bearer "+key},
+   body:JSON.stringify({model,messages:toOpenAIMessages(messages,system),max_tokens:5000,temperature:0.6,stream:true}),
+   signal:controller.signal
+  });
+  if(!response.ok){
+   const data=await response.json().catch(()=>({}));
+   return res.status(502).json({error:data.error?.message||"Groq is temporarily unavailable."});
+  }
+  if(!(response.headers.get("content-type")||"").toLowerCase().includes("text/event-stream"))return res.status(502).json({error:"The provider did not return a valid text stream."});
+  const reader=response.body?.getReader();
+  if(!reader)return res.status(502).json({error:"Streaming is not available for this response."});
+  res.status(200);
+  res.setHeader("Content-Type","text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control","no-cache, no-transform");
+  res.setHeader("Connection","keep-alive");
+  res.setHeader("X-Accel-Buffering","no");
+  const decoder=new TextDecoder();
+  let buffer="";
+  const parseFrame=frame=>{
+   const data=frame.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\n");
+   if(!data||data==="[DONE]")return;
+   let payload;try{payload=JSON.parse(data)}catch{return}
+   if(payload.error)throw new Error("The provider ended the stream unexpectedly.");
+   const delta=payload.choices?.[0]?.delta?.content;
+   if(typeof delta==="string"&&delta)emit({delta});
+  };
+  while(true){
+   const {value,done}=await reader.read();
+   buffer+=decoder.decode(value||new Uint8Array(),{stream:!done});
+   const frames=buffer.split(/\r?\n\r?\n/);buffer=frames.pop()||"";
+   for(const frame of frames)parseFrame(frame);
+   if(done)break;
+  }
+  if(buffer.trim())parseFrame(buffer);
+  emit({done:true,provider:"groq",model,label,mode});
+  if(!res.writableEnded)res.end();
+ }catch(error){
+  if(!disconnected&&!res.writableEnded){
+   if(!res.headersSent)return res.status(502).json({error:"Groq streaming is temporarily unavailable. Try again or use a manual provider."});
+   emit({error:"Groq streaming stopped unexpectedly. The partial response was preserved."});
+   res.end();
+  }
+ }finally{
+  clearTimeout(timeout);
+  if(typeof res.off==="function")res.off("close",onClose);
+  else if(typeof res.removeListener==="function")res.removeListener("close",onClose);
+ }
+}
 export default async function handler(req,res){
  setApiHeaders(res);
  if(req.method!=="POST")return res.status(405).json({error:"POST only"});
@@ -124,12 +182,14 @@ export default async function handler(req,res){
  if(selected.provider!=="auto"){
   if(!PROVIDER_KEYS[selected.provider]())return res.status(503).json({error:selected.label+" is not configured. Add its API credentials in Vercel environment variables."});
   if(hasImage&&selected.images===false)return res.status(400).json({error:selected.label+" does not support image input. Choose an image-capable model or Auto."});
+   if(selected.provider==="groq"&&body.stream===true)return streamCompatible({key:process.env.GROQ_API_KEY,base:"https://api.groq.com/openai/v1",model:hasImage?(process.env.VISION_MODEL||"qwen/qwen3.8-27b"):selected.model,messages:providerMessages,system,res,mode,label:selected.label});
   try{const reply=await runProvider(selected,providerMessages,system,hasImage);return res.status(200).json({reply,provider:selected.provider,model:selected.model,label:selected.label,mode})}
   catch(error){return res.status(502).json({error:error.message||"The selected AI provider is temporarily unavailable.",provider:selected.provider})}
  }
  const configured=["groq"].map(modelFor).filter(c=>c&&PROVIDER_KEYS[c.provider]());
  const usable=configured.filter(c=>!hasImage||c.images!==false);
  if(!usable.length)return res.status(503).json({error:"Auto is restricted to Groq to avoid unexpected paid-provider usage. Configure GROQ_API_KEY or choose a provider manually."});
+  if(body.stream===true){const c=usable[0];return streamCompatible({key:process.env.GROQ_API_KEY,base:"https://api.groq.com/openai/v1",model:hasImage?(process.env.VISION_MODEL||"qwen/qwen3.8-27b"):c.model,messages:providerMessages,system,res,mode,label:c.label})}
  try{const c=usable[0],reply=await runProvider(c,providerMessages,system,hasImage);return res.status(200).json({reply,provider:c.provider,model:c.model,label:c.label,mode})}
  catch(error){return res.status(502).json({error:"Groq is temporarily unavailable in Auto mode. Choose another provider manually if you want to use it.",provider:"groq"})}
 }
