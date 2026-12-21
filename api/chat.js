@@ -8,7 +8,7 @@ const MODE_GUIDANCE = {
 const timedFetch=(url,options={})=>fetch(url,{...options,signal:options.signal??AbortSignal.timeout(30000)});
 function setApiHeaders(res){res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");res.setHeader("Cross-Origin-Resource-Policy","same-origin")}
 function validImageDataUrl(value){
- if(typeof value!=="string"||value.length>1650000)return false;
+ if(typeof value!=="string"||value.length>1600000)return false;
  const match=/^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(value);
  if(!match)return false;
  const bytes=Buffer.from(match[2],"base64");
@@ -100,7 +100,7 @@ export default async function handler(req,res){
  const incoming=Array.isArray(body.messages)?body.messages:[];
  if(!incoming.length||incoming.length>100)return res.status(400).json({error:"Send between 1 and 100 conversation messages."});
  if(incoming.some(m=>!m||typeof m!=="object"||Array.isArray(m)||!["user","assistant"].includes(m.role)||typeof m.content!=="string"||m.content.length>(mode==="code"?65000:16000)))return res.status(400).json({error:"Messages must contain a user or assistant role and text under "+(mode==="code"?"65,000":"16,000")+" characters."});
- if(incoming.some(m=>m.images!==undefined&&(m.role!=="user"||!Array.isArray(m.images)||m.images.length>2||m.images.some(image=>!validImageDataUrl(image)))))return res.status(400).json({error:"Only user messages may include up to three valid PNG, JPEG, WebP, or GIF images."});
+ if(incoming.some(m=>m.images!==undefined&&(m.role!=="user"||!Array.isArray(m.images)||m.images.length>2||m.images.some(image=>!validImageDataUrl(image)))))return res.status(400).json({error:"Only user messages may include up to two valid PNG, JPEG, WebP, or GIF images."});
  let messages=incoming.slice(-24);
  while(messages.length&&messages[0].role!=="user")messages.shift();
  if(!messages.length)return res.status(400).json({error:"The conversation must begin with a user message."});
