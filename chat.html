@@ -335,7 +335,7 @@ async function refreshProviderStatus(){
   }
   if(modelSelect.selectedOptions[0]?.disabled){modelSelect.value="auto";localStorage.setItem("sutton_model","auto");if(hint)hint.textContent="Your saved model is unavailable. Auto selected.";}
   else{const ready=Object.values(providers).filter(Boolean).length;if(hint)hint.textContent=ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.";}
- }catch(error){if(hint)hint.textContent="Model availability could not be checked.";}
+ }catch(error){researchReady=false;const researchOption=modeSelect.querySelector("option[value=research]");if(researchOption)researchOption.disabled=true;if(hint)hint.textContent="Model availability could not be checked.";}
 }
 refreshProviderStatus();
 const CARDS=[["Explain something","Break down a tricky topic simply","Explain how compound interest works in simple terms"],["Write for me","Draft an email, essay, or post","Help me write a professional email asking for a meeting"],["Plan it out","Build a schedule or step-by-step plan","Help me plan a productive weekly schedule"],["Fix my code","Debug or write a script","Write a Python script that renames all files in a folder"],["Make an image","Describe it and I will draw it","Create an image of a glowing futuristic city at sunset"],["Brainstorm ideas","Get creative project or business ideas","Give me 10 creative side project ideas"]];
