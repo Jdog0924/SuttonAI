@@ -288,7 +288,7 @@ body:not(.light) #note,body:not(.light) .cp,body:not(.light) .lab,body:not(.ligh
   <div id="bar">
     <div id="prev"></div>
     <div class="modelbar"><label for="model">MODEL</label><select id="model" aria-label="Choose AI model"><option value="auto">Auto · Groq only</option><option value="groq-fast">Groq · Fast</option><option value="groq-smart">Groq · Reasoning</option><option value="openai">OpenAI · GPT-4.1</option><option value="nvidia">NVIDIA · NIM</option><option value="cloudflare">Cloudflare · Workers AI</option><option value="openrouter">OpenRouter · GPT-4.1</option><option value="gemini">Google · Gemini 3.8 Flash</option><option value="claude">Anthropic · Claude Sonnet</option></select><label for="mode">MODE</label><select id="mode" aria-label="Choose assistant mode"><option value="general">General</option><option value="code">Development</option><option value="writing">Writing</option><option value="research">Research</option></select><span class="hint" role="status" aria-live="polite">Checking available models…</span></div><p class="model-cost-note">Auto uses Groq only. Manually selected providers may have separate billing.</p>
-    <div id="box"><button id="attach" type="button" title="Add photos" aria-label="Add photos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" accept="image/*" multiple hidden><textarea id="in" rows="1" placeholder="Message Sutton AI" aria-label="Message Sutton AI"></textarea><button id="mic" type="button" title="Voice input" aria-label="Start voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button id="send" type="button" aria-label="Send message" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    <div id="box"><button id="attach" type="button" title="Add photos" aria-label="Add photos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden><textarea id="in" rows="1" maxlength="16000" placeholder="Message Sutton AI" aria-label="Message Sutton AI"></textarea><button id="mic" type="button" title="Voice input" aria-label="Start voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button id="send" type="button" aria-label="Send message" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     <div id="note">Sutton AI can make mistakes. Check important information. <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/cookie-policy.html">Storage</a></div>
   </div>
 </div>
@@ -318,12 +318,17 @@ modelSelect.value=localStorage.getItem("sutton_model")||"auto";modeSelect.value=
 modelSelect.onchange=()=>localStorage.setItem("sutton_model",modelSelect.value);modeSelect.onchange=()=>{localStorage.setItem("sutton_mode",modeSelect.value);toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");};
 const modelLabels={"groq-fast":"Groq · Fast","groq-smart":"Groq · Reasoning","openai":"OpenAI · GPT-4.1","nvidia":"NVIDIA · NIM","cloudflare":"Cloudflare · Workers AI","openrouter":"OpenRouter · GPT-4.1","gemini":"Google · Gemini 3.8 Flash","claude":"Anthropic · Claude Sonnet"};
 const modelProviders={"groq-fast":"groq","groq-smart":"groq","openai":"openai","nvidia":"nvidia","cloudflare":"cloudflare","openrouter":"openrouter","gemini":"gemini","claude":"anthropic"};
+let researchReady=false;
 async function refreshProviderStatus(){
  const hint=document.querySelector(".modelbar .hint");
  try{
   const response=await fetch("/api/status",{cache:"no-store",headers:{accept:"application/json"}});
   if(!response.ok)throw new Error("Provider status unavailable");
   const data=await response.json(),providers=data.providers||{};
+  researchReady=data.services?.research===true;
+  const researchOption=modeSelect.querySelector("option[value='research']");
+  if(researchOption){researchOption.disabled=!researchReady;researchOption.title=researchReady?"":"Research is unavailable until TAVILY_API_KEY is configured";}
+  if(modeSelect.value==="research"&&!researchReady){modeSelect.value="general";localStorage.setItem("sutton_mode","general");toast("Research is unavailable until TAVILY_API_KEY is configured");}
   for(const [value,label] of Object.entries(modelLabels)){
    const option=modelSelect.querySelector('option[value="'+value+'"]');if(!option)continue;
    const ready=providers[modelProviders[value]]===true;option.disabled=!ready;option.textContent=label+(ready?"":" · Not configured");
@@ -420,8 +425,10 @@ let pending=[];
 function imgStrip(th){const d=document.createElement("div");d.className="uimgs";th.forEach(u=>{const i=document.createElement("img");i.src=u;d.appendChild(i)});return d}
 function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("bad image"))};im.src=u})}
 async function addFiles(files){
+  const allowedTypes=new Set(["image/png","image/jpeg","image/webp","image/gif"]);
   for(const f of files){
-    if(!f.type.startsWith("image/"))continue;
+    if(!allowedTypes.has(f.type)){toast("Use a PNG, JPEG, WebP, or GIF image.");continue}
+    if(f.size>10*1024*1024){toast("Each image must be 10 MB or smaller.");continue}
     if(pending.length>=3){toast("Up to 3 photos per message");break}
     try{pending.push({full:await shrink(f,1280,.8),thumb:await shrink(f,160,.6)})}catch(e){toast("Could not read that image")}
   }
@@ -435,6 +442,7 @@ function renderPrev(){
 async function go(){
   const text=inp.value.trim();if((!text&&!pending.length)||busy)return;
   const selectedMode=modeSelect.value;
+  if(selectedMode==="research"&&!researchReady){toast("Research is unavailable until TAVILY_API_KEY is configured");return;}
   const modeLabel=modeSelect.selectedOptions[0]?.textContent||"General";
   if(listening){rec.onresult=null;try{rec.abort()}catch(e){}}
   const imgs=pending;pending=[];renderPrev();
