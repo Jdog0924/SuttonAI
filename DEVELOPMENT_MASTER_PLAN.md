@@ -3,7 +3,7 @@
 **Owner:** Josiah Sutton  
 **GitHub:** [Jdog0924](https://github.com/Jdog0924)  
 **Last reviewed:** December 21, 2026  
-**Scope:** The seven confirmed repositories in this directive: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, and World-Trace. FindMe / WhereAmI remains a pending idea, not an active repository. The separate Kindred-Dating-App repository exists but is outside this seven-project development scope.
+**Scope:** The eight active repositories in this directive: SuttonAI, Leaf-Picking-Up-Game, Day-Trading-Game, Krillion, ClearSpace, Nexus-AI, World-Trace, and Kindred-Dating-App. FindMe / WhereAmI remains a pending idea, not an active repository. Kindred is tracked as a separate adult-only prototype workstream within the same portfolio.
 
 This is the portfolio-level source of truth for product direction, current implementation status, important decisions, validation limits, and next development priorities. Update it after meaningful development sessions. Verify every status against the live repository before changing it.
 
@@ -490,5 +490,5 @@ SuttonAI workflow failure fixed and latest run is green. Current heads for Kindr
 - Leaf-Picking-Up-Game: confirmed the security/quality preview and CI are READY, but production still points to the older Grok-3D repository. The shared preview OAuth credential requires external auth-broker rotation; do not expose its value or merge affected auth changes before rotation and callback verification.
 - Nexus-AI: latest CI passes and both production and preview deployments are READY. The agent execution path remains a mock.
 - World-Trace: latest CI passes; interactive globe PR #3 and preview are READY, while production is on an earlier commit. Browser and dataset-source verification remain outstanding.
-- Kindred remains outside the seven-project daily development scope. It was checked as a separate Vercel project; no code changes were made in this session.
+- Kindred is now included as the eighth project in the daily portfolio scope, with its own adult-only prototype safety requirements. Its Vercel project was checked; no code changes were made in this session.
 - No new GitHub achievement was verified. No secrets, billing settings, provider credentials, or destructive operations were changed.
