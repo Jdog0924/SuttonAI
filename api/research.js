@@ -1,5 +1,8 @@
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
