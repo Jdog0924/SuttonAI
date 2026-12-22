@@ -288,8 +288,7 @@ body:not(.light) #note,body:not(.light) .cp,body:not(.light) .lab,body:not(.ligh
   <button class="toolbtn" id="shortcuts" title="Show keyboard shortcuts">⌘ Shortcuts</button>
 </div>
 
-<div class="provider-cost-note" role="note">Auto uses Groq only. Manually selected providers, Research (Tavily), and image generation (Cloudflare) use your configured accounts and may incur usage charges.</div>
-  <div id="chat"><div class="wrap" id="log"></div></div>
+<div id="chat"><div class="wrap" id="log"></div></div>
   <div id="bar">
     <div id="prev"></div>
     <div class="modelbar"><label for="model">MODEL</label><select id="model" aria-label="Choose AI model"><option value="auto">Auto · Groq only</option><option value="groq-fast">Groq · Fast</option><option value="groq-smart">Groq · Reasoning</option><option value="openai">OpenAI · GPT-4.1</option><option value="nvidia">NVIDIA · NIM</option><option value="cloudflare">Cloudflare · Workers AI</option><option value="openrouter">OpenRouter · GPT-4.1</option><option value="gemini">Google · Gemini 3.8 Flash</option><option value="claude">Anthropic · Claude Sonnet</option></select><label for="mode">MODE</label><select id="mode" aria-label="Choose assistant mode"><option value="general">General</option><option value="code">Development</option><option value="writing">Writing</option><option value="research">Research</option></select><span class="hint" role="status" aria-live="polite">Checking available models…</span></div><p class="model-cost-note">Auto uses Groq only. Manually selected providers, Research (Tavily), and image generation (Cloudflare) may incur usage charges on your configured accounts.</p>
