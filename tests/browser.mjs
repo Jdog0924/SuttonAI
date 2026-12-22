@@ -51,9 +51,20 @@ const server = createServer(async (req, res) => {
           }
         }, 5000);
         res.on("close", () => clearTimeout(timer));
+      } else if (chatRequests === 2) {
+        const longText = "Additional streamed content. ".repeat(120);
+        res.write("data: " + JSON.stringify({ delta: "Safe response. " + longText }) + "\n\n");
+        const timer = setTimeout(() => {
+          if (!res.writableEnded && !res.destroyed) {
+            res.write("data: " + JSON.stringify({ delta: " Stream tail." }) + "\n\n");
+            res.write("data: " + JSON.stringify({ done: true, provider: "groq", model: "mock", label: "Groq · Fast", mode: "general" }) + "\n\n");
+            res.end();
+          }
+        }, 350);
+        res.on("close", () => clearTimeout(timer));
       } else {
-        res.write('data: {"delta":"Safe response"}\n\n');
-        res.write('data: {"done":true,"provider":"groq","model":"mock","label":"Groq · Fast","mode":"general"}\n\n');
+        res.write("data: " + JSON.stringify({ delta: "Safe response" }) + "\n\n");
+        res.write("data: " + JSON.stringify({ done: true, provider: "groq", model: "mock", label: "Groq · Fast", mode: "general" }) + "\n\n");
         res.end();
       }
     });
@@ -119,6 +130,10 @@ try {
   await page.locator("#in").fill("Complete a second response");
   await page.locator("#send").click();
   await page.getByText("Safe response", { exact: false }).waitFor();
+  const scrollState = await page.locator("#chat").evaluate(el => { el.scrollTop = 0; return { top: el.scrollTop, height: el.scrollHeight, viewport: el.clientHeight }; });
+  assert.ok(scrollState.height > scrollState.viewport + 120, "The streamed conversation should be tall enough to scroll.");
+  await page.getByText("Stream tail", { exact: false }).waitFor();
+  assert.equal(await page.locator("#chat").evaluate(el => el.scrollTop), 0, "Streaming should not pull a reader back to the bottom after they scroll up.");
   assert.equal(await page.locator("#log .provider-tag").last().textContent(), "Groq · Fast");
   assert.equal(receivedPayloads[0].model, "auto");
   assert.equal(receivedPayloads[0].stream, true);
