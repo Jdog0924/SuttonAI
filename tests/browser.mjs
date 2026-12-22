@@ -62,6 +62,10 @@ const server = createServer(async (req, res) => {
           }
         }, 350);
         res.on("close", () => clearTimeout(timer));
+      } else if (chatRequests === 3) {
+        res.write("data: " + JSON.stringify({ delta: "Partial before error" }) + "\n\n");
+        res.write("data: " + JSON.stringify({ error: "Simulated provider interruption" }) + "\n\n");
+        res.end();
       } else {
         res.write("data: " + JSON.stringify({ delta: "Safe response" }) + "\n\n");
         res.write("data: " + JSON.stringify({ done: true, provider: "groq", model: "mock", label: "Groq · Fast", mode: "general" }) + "\n\n");
@@ -140,6 +144,16 @@ try {
   assert.ok(receivedPayloads[0].messages.some(message => message.role === "user" && message.content === "Test a stoppable streaming response"));
   assert.equal(chatRequests, 2);
 
+  await page.locator("#in").fill("Test a provider interruption");
+  await page.locator("#send").click();
+  await page.getByText("Partial before error", { exact: false }).waitFor();
+  await page.getByText("Interrupted", { exact: false }).waitFor();
+  const interruptedHistory = await page.evaluate(() => localStorage.getItem("sutton_chats"));
+  assert.match(interruptedHistory || "", /Partial before error/);
+  assert.match(interruptedHistory || "", /Interrupted/);
+  assert.equal(await page.locator("#stop").isHidden(), true);
+  assert.equal(chatRequests, 3);
+
   await page.goto(base + "/studio.html", { waitUntil: "networkidle" });
   await page.locator("#task").waitFor();
   await page.locator("#code").waitFor();
@@ -155,7 +169,7 @@ try {
   await page.locator("#in").fill("Chat should still work without browser storage");
   await page.locator("#send").click();
   await page.getByText("Safe response", { exact: false }).waitFor();
-  assert.equal(chatRequests, 3);
+  assert.equal(chatRequests, 4);
   assert.deepEqual(pageErrors, [], "Sutton AI pages must not throw browser runtime errors.");
   assert.deepEqual(externalRequests, [], "Mocked chat must not contact third-party services.");
 
