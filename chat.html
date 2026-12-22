@@ -99,7 +99,7 @@ textarea{flex:1;background:none;border:0;outline:0;color:var(--text);font:inheri
 #attach,#mic,#send,#stop{width:38px;height:38px;padding:0;margin:0;flex-shrink:0;display:grid;place-items:center;border-radius:50%}
 #stop{background:#f5e7e7;color:#7a2929;border:1px solid #e0c6c6}
 #stop[hidden]{display:none}
-body:not(.light) #stop{background:#332323;color:#f2c6c6;border-color:#654141}
+body.dark #stop{background:#332323;color:#f2c6c6;border-color:#654141}
 textarea{line-height:24px;padding:7px 4px}
 .av{margin-top:-2px}
 .nb,.ci{min-height:40px;padding-top:0;padding-bottom:0;display:flex;align-items:center}
@@ -247,26 +247,26 @@ button,.toolbtn,.card,.quickprompt{min-width:0}
 @media(max-width:760px){#side{box-shadow:8px 0 24px rgba(0,0,0,.12)}#hero{margin-top:5vh}.cards{display:grid;grid-template-columns:1fr}.card{max-width:none;width:100%}}
 @media(max-width:560px){#chat{padding:18px 12px}#bar{padding-left:10px;padding-right:10px}.modelbar{gap:5px}.modelbar select{max-width:48%;min-width:0}.toolbtn{padding:6px 8px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-body:not(.light){color-scheme:dark;--bg:#141a16;--side:#101612;--card:#1b241d;--bub:#253028;--text:#edf1ec;--mut:#a0aaa1;--line:#344037;--g:#31523c;--accent:#31523c;background:var(--bg);color:var(--text)}
-body:not(.light) #main,body:not(.light) #bar,body:not(.light) #top{background:var(--bg)}
-body:not(.light) #box,body:not(.light) .modelbar select,body:not(.light) #chatfilter{background:#202a23;color:var(--text);border-color:#3d4a40}
-body:not(.light) .user .bub,body:not(.light) code{background:#29352d;color:var(--text)}
-body:not(.light) pre{background:#0d130f;color:#edf1ec;border-color:#344037}
-body:not(.light) pre code{background:none}
-body:not(.light) .card,body:not(.light) .toolbtn,body:not(.light) .quickprompt{background:transparent;color:var(--text);border-color:var(--line)}
-body:not(.light) .card:hover,body:not(.light) .toolbtn:hover,body:not(.light) .quickprompt:hover{background:#202a23;border-color:#5d7863}
-body:not(.light) #mbox,body:not(.light) #shortcutbox{background:#18211b;color:var(--text);border-color:var(--line)}
-body:not(.light) .mi,body:not(.light) .mrow input,body:not(.light) .btn2{background:#202a23;color:var(--text);border-color:var(--line)}
-body:not(.light) #incbar{background:#202a23;color:var(--text);border-color:var(--line)}
-body:not(.light) #send{background:#d9e6d9;color:#18221a;border-color:#d9e6d9}
-body:not(.light) #send:not(:disabled):hover{background:#c3d7c5}
-body:not(.light) #toast{background:#202a23;color:var(--text);border-color:var(--line)}
-body:not(.light) #note,body:not(.light) .cp,body:not(.light) .lab,body:not(.light) .card span{color:var(--mut)}
+body.dark{color-scheme:dark;--bg:#141a16;--side:#101612;--card:#1b241d;--bub:#253028;--text:#edf1ec;--mut:#a0aaa1;--line:#344037;--g:#31523c;--accent:#31523c;background:var(--bg);color:var(--text)}
+body.dark #main,body.dark #bar,body.dark #top{background:var(--bg)}
+body.dark #box,body.dark .modelbar select,body.dark #chatfilter{background:#202a23;color:var(--text);border-color:#3d4a40}
+body.dark .user .bub,body.dark code{background:#29352d;color:var(--text)}
+body.dark pre{background:#0d130f;color:#edf1ec;border-color:#344037}
+body.dark pre code{background:none}
+body.dark .card,body.dark .toolbtn,body.dark .quickprompt{background:transparent;color:var(--text);border-color:var(--line)}
+body.dark .card:hover,body.dark .toolbtn:hover,body.dark .quickprompt:hover{background:#202a23;border-color:#5d7863}
+body.dark #mbox,body.dark #shortcutbox{background:#18211b;color:var(--text);border-color:var(--line)}
+body.dark .mi,body.dark .mrow input,body.dark .btn2{background:#202a23;color:var(--text);border-color:var(--line)}
+body.dark #incbar{background:#202a23;color:var(--text);border-color:var(--line)}
+body.dark #send{background:#d9e6d9;color:#18221a;border-color:#d9e6d9}
+body.dark #send:not(:disabled):hover{background:#c3d7c5}
+body.dark #toast{background:#202a23;color:var(--text);border-color:var(--line)}
+body.dark #note,body.dark .cp,body.dark .lab,body.dark .card span{color:var(--mut)}
 
 .model-cost-note{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 </style>
 </head>
-<body>
+<body class="light">
 <aside id="side">
   <div class="logo"><div class="mark">S</div>Sutton AI</div>
   <a class="nb" href="/" style="text-decoration:none">← Home</a>
