@@ -186,7 +186,7 @@ async function go(){
   if((res.headers.get("content-type")||"").toLowerCase().includes("text/event-stream")){
    let lastSaved=0;
    d=await readSuttonStream(res,partial=>{
-    assistantMessage.content=partial;r.b.textContent=partial;chat.scrollTop=chat.scrollHeight;
+    const follow=chat.scrollHeight-chat.scrollTop-chat.clientHeight<120;assistantMessage.content=partial;r.b.textContent=partial;if(follow)chat.scrollTop=chat.scrollHeight;
     const now=Date.now();if(!incog&&now-lastSaved>400){save();lastSaved=now}
    });
   }else d=await res.json();
@@ -195,7 +195,7 @@ async function go(){
   assistantMessage.content=reply;
   assistantMessage.providerLabel=(d.label||"Sutton AI")+" · "+modeLabel;
   assistantMessage.sources=researchSources;
-  r.b.innerHTML=md(reply);chat.scrollTop=chat.scrollHeight;
+  const follow=chat.scrollHeight-chat.scrollTop-chat.clientHeight<120;r.b.innerHTML=md(reply);if(follow)chat.scrollTop=chat.scrollHeight;
   activeAssistantMessage=null;activeController=null;stop.hidden=true;
   let box=null;
   if(ip){box=document.createElement("div");box.className="gen";box.innerHTML='<div class="ph">Creating your image...</div>';r.c.appendChild(box)}
