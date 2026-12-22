@@ -125,3 +125,23 @@ test("Groq streaming is available in Auto and can be stopped safely", async () =
   assert.match(chat, /id="stop"[^>]*aria-label="Stop response"/);
   assert.match(chatJs, /modelSelect\.value==="auto"\|\|modelSelect\.value\.startsWith\("groq-"\)/);
 });
+
+test("Public client files contain no server environment access, key-shaped secrets, or analytics trackers", async () => {
+  const clientFiles = await Promise.all([
+    readFile(new URL("../index.html", import.meta.url), "utf8"),
+    readFile(new URL("../chat.html", import.meta.url), "utf8"),
+    readFile(new URL("../studio.html", import.meta.url), "utf8"),
+    readFile(new URL("../landing.js", import.meta.url), "utf8"),
+    readFile(new URL("../chat.js", import.meta.url), "utf8"),
+    readFile(new URL("../studio.js", import.meta.url), "utf8")
+  ]);
+  const source = clientFiles.join("\\n");
+  assert.doesNotMatch(source, /process\\.env/);
+  assert.doesNotMatch(source, /(?:gsk_[A-Za-z0-9]{20,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|nvapi-[A-Za-z0-9_-]{20,})/);
+  assert.doesNotMatch(source, /googletagmanager\\.com|google-analytics\\.com|hotjar\\.com|segment\\.com|mixpanel\\.com|posthog\\.com|amplitude\\.com/i);
+});
+
+test("Provider cost notice appears once beside the model controls", () => {
+  assert.equal((chat.match(/Auto uses Groq only/g) || []).length, 1);
+  assert.match(chat, /model-cost-note/);
+});
