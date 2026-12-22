@@ -293,7 +293,8 @@ function applyTheme(light){
  writeSetting("sutton_theme",light?"light":"dark");
  $("themetoggle").textContent=light?"Dark theme":"Light theme";
 }
-applyTheme(readSetting("sutton_theme","light")!=="dark");
+// Always start in the intended neutral light theme. Users can still switch to dark mode manually.
+applyTheme(true);
 $("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("light"));
 function openShortcuts(){$("shortcutmodal").style.display="flex"}
 function closeShortcuts(){$("shortcutmodal").style.display="none"}
