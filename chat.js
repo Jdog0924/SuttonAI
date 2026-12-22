@@ -290,12 +290,14 @@ $("clearchat").onclick=()=>{
 };
 function applyTheme(light){
  document.body.classList.toggle("light",light);
+ document.body.classList.toggle("dark",!light);
  writeSetting("sutton_theme",light?"light":"dark");
  $("themetoggle").textContent=light?"Dark theme":"Light theme";
 }
-// Always start in the intended neutral light theme. Users can still switch to dark mode manually.
+// Light mode is the HTML default, so the page is correct before JavaScript runs.
+// Users can still switch to dark mode manually.
 applyTheme(true);
-$("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("light"));
+$("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("dark"));
 function openShortcuts(){$("shortcutmodal").style.display="flex"}
 function closeShortcuts(){$("shortcutmodal").style.display="none"}
 $("shortcuts").onclick=openShortcuts;
