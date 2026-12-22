@@ -115,7 +115,7 @@ async function readSuttonStream(response,onDelta){
   const data=frame.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\n");
   if(!data)return;
   let event;try{event=JSON.parse(data)}catch{return}
-  if(event.error){const error=new Error(event.error);error.partialReply=reply;throw error}
+  if(event.error){const error=new Error(event.error);error.partialReply=reply;void reader.cancel().catch(()=>{});throw error}
   if(typeof event.delta==="string"){reply+=event.delta;onDelta(reply)}
   if(event.done)meta=event;
  };

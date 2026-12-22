@@ -121,7 +121,7 @@ async function streamCompatible({key,base,model,messages,system,res,mode,label})
    const data=frame.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\n");
    if(!data||data==="[DONE]")return;
    let payload;try{payload=JSON.parse(data)}catch{return}
-   if(payload.error)throw new Error("The provider ended the stream unexpectedly.");
+   if(payload.error){void reader.cancel().catch(()=>{});throw new Error("The provider ended the stream unexpectedly.");}
    const delta=payload.choices?.[0]?.delta?.content;
    if(typeof delta==="string"&&delta)emit({delta});
   };
