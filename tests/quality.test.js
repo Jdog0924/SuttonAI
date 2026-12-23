@@ -43,7 +43,8 @@ test("Public pages avoid remote font dependencies", () => {
 
 test("Chat defaults to the light theme and validates upload types", async () => {
   const chatJs = await readFile(new URL("../chat.js", import.meta.url), "utf8");
-  assert.match(chatJs, /applyTheme\(true\)/);\n  assert.match(chatJs, /Light mode is the HTML default/);
+  assert.match(chatJs, /applyTheme\(true\)/);
+  assert.match(chatJs, /Light mode is the HTML default/);
   assert.match(chatJs, /function readSetting\(key,fallback\)/);
   assert.match(chatJs, /function writeSetting\(key,value\)/);
   assert.match(chat, /image\/jpeg/);
