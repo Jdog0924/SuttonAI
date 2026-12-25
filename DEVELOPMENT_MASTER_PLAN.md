@@ -613,3 +613,7 @@ SuttonAI workflow failure fixed and latest run is green. Current heads for Kindr
 - Achievements: No new GitHub achievement was verified. Previously recorded achievements remain YOLO, Quickdraw, and Pull Shark. GitHub confirms achievements are automatically awarded and exact eligibility criteria are intentionally unpublished: https://docs.github.com/en/account-and-profile/reference/profile-reference.
 - FindMe / WhereAmI remains a consent-based planning item only. No repository was created and no implementation was started.
 - Next priorities: Verify PR #7 browser tests; reconcile Day-Trading-Game PR #5/#2 against latest main without duplicating changes; complete real-browser checks for World-Trace PR #6; continue Leaf movement/security reviews only after external OAuth rotation is confirmed.
+
+### December 25 follow-up
+
+- Day-Trading-Game PR #7 has a READY Vercel preview at https://day-trading-game-lwlpsl63l-josiah25.vercel.app for commit e9b0aaa. This confirms the preview build completed, not that the browser regression test passed. At the latest GitHub Actions check, the static JavaScript syntax step had passed and Chromium installation was still in progress; the Playwright test had not started. Keep PR #7 open until the workflow completes and the new pause/resume test passes.
