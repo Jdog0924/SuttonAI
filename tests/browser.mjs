@@ -8,7 +8,7 @@ const root = process.cwd();
 async function openModelControls(page) {
   const panel = page.locator(".modelbar");
   if (!(await panel.evaluate(element => element.open))) await panel.locator("summary").click();
-  await openModelControls(page);
+  await page.locator("#model").waitFor();
 }
 const types = {
   ".html": "text/html; charset=utf-8",
