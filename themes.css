@@ -53,3 +53,6 @@ html[data-theme="fun"] .brandmark{background:#7050ad!important}
 html[data-theme="dark"] .settings-modal{background:rgba(0,0,0,.68)}
 @media(max-width:560px){.settings-panel{padding:18px}.settings-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){html[data-theme] *,html[data-theme] *::before,html[data-theme] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.top-links{display:flex;align-items:center;gap:18px}
+@media(max-width:560px){.top-links{gap:12px;font-size:12px}}
