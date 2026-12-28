@@ -177,6 +177,8 @@ try {
   assert.equal(chatRequests, 3);
 
   await page.goto(base + "/studio.html", { waitUntil: "networkidle" });
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "normal", "The development workspace must use the same saved theme.");
+  assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "/favicon.svg");
   await page.locator("#task").waitFor();
   await page.locator("#code").waitFor();
 
