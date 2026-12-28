@@ -5,7 +5,7 @@
   const selected=themes.has(theme)?theme:"normal";
   document.documentElement.dataset.theme=selected;
   document.documentElement.style.colorScheme=selected==="dark"?"dark":"light";
-  if(document.body){document.body.classList.toggle("dark",selected==="dark");document.body.classList.toggle("light",selected==="normal");}
+  if(document.body){document.body.classList.toggle("dark",selected==="dark");document.body.classList.remove("light");}
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute("content",selected==="dark"?"#151815":selected==="old-money"?"#f3efe4":selected==="fun"?"#fff7fb":"#ffffff");
   let persisted=true;
