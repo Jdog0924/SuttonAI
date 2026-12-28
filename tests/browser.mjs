@@ -133,7 +133,7 @@ try {
     assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
   }
   await page.locator("#settings-done").click();
-  assert.equal(await page.locator("body").evaluate(el => el.classList.contains("light")), true);
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "normal");
   assert.equal(await page.locator("#stop").isHidden(), true);
 
   await page.locator("#in").fill("Test a stoppable streaming response");
