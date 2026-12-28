@@ -5,6 +5,11 @@ import { extname, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const root = process.cwd();
+async function openModelControls(page) {
+  const panel = page.locator(".modelbar");
+  if (!(await panel.evaluate(element => element.open))) await panel.locator("summary").click();
+  await openModelControls(page);
+}
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -107,10 +112,27 @@ page.on("request", request => {
 try {
   const base = "http://127.0.0.1:" + address.port;
   await page.goto(base + "/chat.html", { waitUntil: "networkidle" });
-  await page.locator("#model").waitFor();
+  await openModelControls(page);
   assert.equal(await page.locator("#model").inputValue(), "auto");
   assert.equal(await page.locator('#model option[value="openai"]').isDisabled(), true);
   assert.equal(await page.locator('#mode option[value="research"]').isDisabled(), true);
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "normal");
+  assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "/favicon.svg");
+  await page.locator("#settingsb").click();
+  await page.locator("#settingsmodal").waitFor({ state: "visible" });
+  await page.locator("#theme-select").selectOption("old-money");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "old-money");
+  assert.equal(await page.evaluate(() => localStorage.getItem("sutton_theme")), "old-money");
+  await page.locator("#settings-done").click();
+  await page.reload();
+  await openModelControls(page);
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "old-money", "The selected theme must persist after reload.");
+  await page.locator("#settingsb").click();
+  for (const theme of ["dark", "fun", "normal"]) {
+    await page.locator("#theme-select").selectOption(theme);
+    assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+  }
+  await page.locator("#settings-done").click();
   assert.equal(await page.locator("body").evaluate(el => el.classList.contains("light")), true);
   assert.equal(await page.locator("#stop").isHidden(), true);
 
@@ -128,7 +150,7 @@ try {
   assert.match(await page.locator("#chat").textContent(), /<script>window\.__suttonXss = 1<\/script>Partial/);
 
   await page.reload();
-  await page.locator("#model").waitFor();
+  await openModelControls(page);
   await page.locator("#list .ci").first().click();
   await page.getByText("Partial", { exact: false }).waitFor();
   await page.locator("#in").fill("Complete a second response");
@@ -165,7 +187,7 @@ try {
     });
   });
   await page.goto(base + "/chat.html", { waitUntil: "networkidle" });
-  await page.locator("#model").waitFor();
+  await openModelControls(page);
   await page.locator("#in").fill("Chat should still work without browser storage");
   await page.locator("#send").click();
   await page.getByText("Safe response", { exact: false }).waitFor();
