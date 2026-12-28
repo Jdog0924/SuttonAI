@@ -3,9 +3,9 @@ function readSetting(key,fallback){try{return localStorage.getItem(key)||fallbac
 function writeSetting(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
 const modelSelect=$("model"),modeSelect=$("mode");
 modelSelect.value=readSetting("sutton_model","auto");modeSelect.value=readSetting("sutton_mode","general");
-modelSelect.onchange=()=>{if(!writeSetting("sutton_model",modelSelect.value))toast("Browser storage is unavailable. This setting will not persist.");};
-modeSelect.onchange=()=>{if(!writeSetting("sutton_mode",modeSelect.value))toast("Browser storage is unavailable. This setting will not persist.");toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");};
-const modelLabels={"groq-fast":"Groq · Fast","groq-smart":"Groq · Reasoning","openai":"OpenAI · GPT-4.1","nvidia":"NVIDIA · NIM","cloudflare":"Cloudflare · Workers AI","openrouter":"OpenRouter · GPT-4.1","gemini":"Google · Gemini 3.8 Flash","claude":"Anthropic · Claude Sonnet"};
+function updateModelSummary(){ const model=modelSelect.selectedOptions[0]?.textContent?.replace(" · Not configured","")||"Auto · Groq only"; const mode=modeSelect.selectedOptions[0]?.textContent||"General"; const summary=$("modelsummary"); if(summary)summary.textContent=model+" · "+mode; }
+modelSelect.onchange=()=>{if(!writeSetting("sutton_model",modelSelect.value))toast("Browser storage is unavailable. This setting will not persist.");updateModelSummary();};
+modeSelect.onchange=()=>{if(!writeSetting("sutton_mode",modeSelect.value))toast("Browser storage is unavailable. This setting will not persist.");toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");updateModelSummary();};
 const modelProviders={"groq-fast":"groq","groq-smart":"groq","openai":"openai","nvidia":"nvidia","cloudflare":"cloudflare","openrouter":"openrouter","gemini":"gemini","claude":"anthropic"};
 let researchReady=false;
 async function refreshProviderStatus(){
@@ -24,6 +24,7 @@ async function refreshProviderStatus(){
   }
   if(modelSelect.selectedOptions[0]?.disabled){modelSelect.value="auto";writeSetting("sutton_model","auto");if(hint)hint.textContent="Your saved model is unavailable. Auto selected.";}
   else{const ready=Object.values(providers).filter(Boolean).length;if(hint)hint.textContent=ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.";}
+  updateModelSummary();
  }catch(error){researchReady=false;const researchOption=modeSelect.querySelector("option[value=research]");if(researchOption)researchOption.disabled=true;if(hint)hint.textContent="Model availability could not be checked.";}
 }
 refreshProviderStatus();
