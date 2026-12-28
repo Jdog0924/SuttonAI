@@ -1,0 +1,55 @@
+/* Shared Sutton AI themes. Values are inherited by every workspace surface. */
+html[data-theme="normal"]{color-scheme:light;--bg:#fff;--side:#f7f7f7;--card:#f3f4f4;--bub:#eee;--text:#171717;--mut:#666;--line:#dedede;--g:#244a35;--accent:#244a35;--paper:#fff;--surface:#fff;--ink:#171717;--muted:#666;--green:#244a35;--soft:#f2f3f1;--panel:#fff;--panel2:#f2f2f2;--theme-editor:#fff;--theme-code-bg:#202520;--theme-code-text:#f4f6f4;--theme-shadow:0 10px 30px rgba(0,0,0,.08)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#151815;--side:#1c211d;--card:#222823;--bub:#2a312b;--text:#edf1ed;--mut:#a6b0a8;--line:#3a443c;--g:#9fbea5;--accent:#9fbea5;--paper:#151815;--surface:#1c211d;--ink:#edf1ed;--muted:#a6b0a8;--green:#9fbea5;--soft:#252d27;--panel:#222823;--panel2:#2a312b;--theme-editor:#171d19;--theme-code-bg:#0f1411;--theme-code-text:#e8eee9;--theme-shadow:0 14px 36px rgba(0,0,0,.28)}
+html[data-theme="old-money"]{color-scheme:light;--bg:#f3efe4;--side:#e9e1d1;--card:#faf7ee;--bub:#e9e2d5;--text:#24372c;--mut:#6b7566;--line:#d4c9b3;--g:#244936;--accent:#244936;--paper:#f3efe4;--surface:#faf7ee;--ink:#24372c;--muted:#6b7566;--green:#244936;--soft:#e9e1d1;--panel:#faf7ee;--panel2:#eee7d9;--theme-editor:#f8f4e9;--theme-code-bg:#25372d;--theme-code-text:#f7f2e6;--theme-shadow:0 12px 32px rgba(58,48,30,.10)}
+html[data-theme="fun"]{color-scheme:light;--bg:#fff7fb;--side:#f5eafa;--card:#fff;--bub:#f0e8fb;--text:#29233b;--mut:#71657c;--line:#e2d5ea;--g:#7050ad;--accent:#7050ad;--paper:#fff7fb;--surface:#fff;--ink:#29233b;--muted:#71657c;--green:#7050ad;--soft:#f1e8f7;--panel:#fff;--panel2:#f3eafa;--theme-editor:#fff;--theme-code-bg:#29233b;--theme-code-text:#fff;--theme-shadow:0 12px 32px rgba(86,57,115,.12)}
+html[data-theme] body{background:var(--bg)!important;color:var(--text)!important}
+html[data-theme] a{color:inherit}
+html[data-theme] button:focus-visible,html[data-theme] a:focus-visible,html[data-theme] input:focus-visible,html[data-theme] textarea:focus-visible,html[data-theme] select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html[data-theme] #side,html[data-theme] #main,html[data-theme] #top,html[data-theme] #chat,html[data-theme] #bar,html[data-theme] #toolsbar,html[data-theme] .top{background:var(--bg)!important;color:var(--text)!important;border-color:var(--line)!important}
+html[data-theme] #side{background:var(--side)!important;border-right:1px solid var(--line)!important}
+html[data-theme] #side .logo,html[data-theme] #side .nb,html[data-theme] #side .ci{color:var(--text)}
+html[data-theme] .nb:hover,html[data-theme] .ci:hover,html[data-theme] .ci.on{background:var(--bub)!important}
+html[data-theme] .mark,html[data-theme] .av,html[data-theme] .brandmark{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+html[data-theme="dark"] .mark,html[data-theme="dark"] .av,html[data-theme="dark"] .brandmark{color:#152018!important}
+html[data-theme] .card,html[data-theme] .mi,html[data-theme] .toolbtn,html[data-theme] #chatfilter,html[data-theme] .chat-actions>summary,html[data-theme] .chat-actions-menu,html[data-theme] .model-options,html[data-theme] .model-options select,html[data-theme] .modelbar select,html[data-theme] #box,html[data-theme] #mbox,html[data-theme] #shortcutbox,html[data-theme] .settings-panel,html[data-theme] .mrow input,html[data-theme] .btn2,html[data-theme] .action,html[data-theme] .filetools button,html[data-theme] .row select,html[data-theme] .provider{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+html[data-theme] .card:hover,html[data-theme] .toolbtn:hover,html[data-theme] .btn2:hover,html[data-theme] .chat-actions-menu .toolbtn:hover{background:var(--soft)!important}
+html[data-theme] .user .bub,html[data-theme] #box,html[data-theme] .promptarea,html[data-theme] .notice,html[data-theme] .disclosure,html[data-theme] #incbar{background:var(--soft)!important;color:var(--text)!important;border-color:var(--line)!important}
+html[data-theme] textarea,html[data-theme] input,html[data-theme] select{color:var(--text)!important}
+html[data-theme] #send,html[data-theme] .btn,html[data-theme] .primary,html[data-theme] .settings-save{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+html[data-theme="dark"] #send,html[data-theme="dark"] .btn,html[data-theme="dark"] .primary,html[data-theme="dark"] .settings-save{color:#142017!important}
+html[data-theme] #note,html[data-theme] .cp,html[data-theme] .lab,html[data-theme] .card span,html[data-theme] .modelbar label,html[data-theme] .modelbar .hint,html[data-theme] .model-cost-note,html[data-theme] .status,html[data-theme] .empty,html[data-theme] .updated,html[data-theme] p,html[data-theme] li,html[data-theme] footer{color:var(--muted)!important}
+html[data-theme] pre{background:var(--theme-code-bg)!important;color:var(--theme-code-text)!important;border-color:var(--line)!important}
+html[data-theme] pre code{background:transparent!important;color:inherit!important}
+html[data-theme] .editor{background:var(--theme-editor)!important;color:var(--text)!important}
+html[data-theme] .pane,html[data-theme] .panehead,html[data-theme] .response,html[data-theme] .promptarea,html[data-theme] .notice{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+html[data-theme] .nav,html[data-theme] .facts,html[data-theme] .fact,html[data-theme] .mode,html[data-theme] .capability,html[data-theme] .cta,html[data-theme] .footer{border-color:var(--line)!important}
+html[data-theme] .disclosure{background:var(--soft)!important}
+html[data-theme] .button{background:var(--surface);color:var(--text);border-color:var(--line)}
+html[data-theme] .button.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+html[data-theme] .button.secondary:hover{background:var(--soft)}
+html[data-theme="old-money"] h1,html[data-theme="old-money"] h2,html[data-theme="old-money"] h3,html[data-theme="old-money"] .brand,html[data-theme="old-money"] .brandmark{font-family:Georgia,"Times New Roman",serif}
+html[data-theme="old-money"] .brandmark{border:1px double #b19a69!important;box-shadow:inset 0 0 0 2px rgba(177,154,105,.22)}
+html[data-theme="old-money"] .eyebrow,html[data-theme="old-money"] .kicker{color:#8b7445!important}
+html[data-theme="old-money"] .sectionhead{border-left:2px solid #b19a69;padding-left:16px}
+html[data-theme="old-money"] .settings-panel{border-top:3px solid #a58a53}
+html[data-theme="fun"] .eyebrow,html[data-theme="fun"] .kicker{color:#7050ad!important}
+html[data-theme="fun"] .brandmark{background:#7050ad!important}
+.settings-modal{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35)}
+.settings-modal[aria-hidden="false"]{display:flex}
+.settings-panel{width:min(100%,480px);max-height:min(82vh,680px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:var(--theme-shadow)}
+.settings-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.settings-head h2{margin:0;font-size:21px}
+.settings-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.settings-section{margin-top:22px;padding-top:17px;border-top:1px solid var(--line)}
+.settings-section h3{font-size:13px;margin:0 0 5px}
+.settings-section p{font-size:12px;margin:0;color:var(--muted)}
+.settings-appearance{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.settings-appearance label{display:block;font-size:12px;font-weight:650;margin-bottom:8px}
+.settings-appearance select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font:inherit}
+.settings-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.settings-actions button{min-height:38px;padding:7px 13px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--text);font:inherit;font-size:12px}
+.settings-actions .settings-save{font-weight:650}
+html[data-theme="dark"] .settings-modal{background:rgba(0,0,0,.68)}
+@media(max-width:560px){.settings-panel{padding:18px}.settings-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){html[data-theme] *,html[data-theme] *::before,html[data-theme] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
