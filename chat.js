@@ -3,8 +3,9 @@ function readSetting(key,fallback){try{return localStorage.getItem(key)||fallbac
 function writeSetting(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
 const modelSelect=$("model"),modeSelect=$("mode");
 modelSelect.value=readSetting("sutton_model","auto");modeSelect.value=readSetting("sutton_mode","general");
-modelSelect.onchange=()=>{if(!writeSetting("sutton_model",modelSelect.value))toast("Browser storage is unavailable. This setting will not persist.");};
-modeSelect.onchange=()=>{if(!writeSetting("sutton_mode",modeSelect.value))toast("Browser storage is unavailable. This setting will not persist.");toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");};
+function updateModelSummary(){ const model=modelSelect.selectedOptions[0]?.textContent?.replace(" · Not configured","")||"Auto · Groq only"; const mode=modeSelect.selectedOptions[0]?.textContent||"General"; const summary=$("modelsummary"); if(summary)summary.textContent=model+" · "+mode; }
+modelSelect.onchange=()=>{if(!writeSetting("sutton_model",modelSelect.value))toast("Browser storage is unavailable. This setting will not persist.");updateModelSummary();};
+modeSelect.onchange=()=>{if(!writeSetting("sutton_mode",modeSelect.value))toast("Browser storage is unavailable. This setting will not persist.");toast(modeSelect.selectedOptions[0]?.textContent+" mode selected · applies to your next message");updateModelSummary();};
 const modelLabels={"groq-fast":"Groq · Fast","groq-smart":"Groq · Reasoning","openai":"OpenAI · GPT-4.1","nvidia":"NVIDIA · NIM","cloudflare":"Cloudflare · Workers AI","openrouter":"OpenRouter · GPT-4.1","gemini":"Google · Gemini 3.8 Flash","claude":"Anthropic · Claude Sonnet"};
 const modelProviders={"groq-fast":"groq","groq-smart":"groq","openai":"openai","nvidia":"nvidia","cloudflare":"cloudflare","openrouter":"openrouter","gemini":"gemini","claude":"anthropic"};
 let researchReady=false;
@@ -24,6 +25,7 @@ async function refreshProviderStatus(){
   }
   if(modelSelect.selectedOptions[0]?.disabled){modelSelect.value="auto";writeSetting("sutton_model","auto");if(hint)hint.textContent="Your saved model is unavailable. Auto selected.";}
   else{const ready=Object.values(providers).filter(Boolean).length;if(hint)hint.textContent=ready?ready+" of 7 providers available":"No AI providers configured. Add a provider key in Vercel.";}
+  updateModelSummary();
  }catch(error){researchReady=false;const researchOption=modeSelect.querySelector("option[value=research]");if(researchOption)researchOption.disabled=true;if(hint)hint.textContent="Model availability could not be checked.";}
 }
 refreshProviderStatus();
@@ -242,6 +244,23 @@ $("mclose").onclick=()=>{$("modal").style.display="none"};
 $("modal").onclick=e=>{if(e.target.id==="modal")$("modal").style.display="none"};
 $("maddb").onclick=()=>{const v=$("madd").value.trim().slice(0,200);if(v&&mem.length<40){mem.push(v);$("madd").value="";save();renderMem()}};
 $("mclear").onclick=()=>{mem=[];save();renderMem()};
+function openSettings(){
+ $("settingsmodal").setAttribute("aria-hidden","false");
+ $("settingsmodal").style.display="flex";
+ syncThemeControls();
+ closeSide();
+ $("theme-select").focus();
+}
+function closeSettings(){
+ $("settingsmodal").style.display="none";
+ $("settingsmodal").setAttribute("aria-hidden","true");
+ $("settingsb").focus();
+}
+$("settingsb").onclick=openSettings;
+$("settings-close").onclick=closeSettings;
+$("settings-done").onclick=closeSettings;
+$("settingsmodal").addEventListener("click",event=>{if(event.target.id==="settingsmodal")closeSettings()});
+if(location.hash==="#settings")openSettings();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,listening=false,base="";
 if(!SR)$("mic").style.display="none";
@@ -288,16 +307,20 @@ $("clearchat").onclick=()=>{
  if(!confirm("Clear all messages in this conversation? This cannot be undone."))return;
  cur.msgs=[];save();render();toast("Conversation cleared");
 };
-function applyTheme(light){
- document.body.classList.toggle("light",light);
- document.body.classList.toggle("dark",!light);
- writeSetting("sutton_theme",light?"light":"dark");
- $("themetoggle").textContent=light?"Dark theme":"Light theme";
+const themeSelect=$("theme-select");
+function syncThemeControls(theme=window.SuttonTheme?.get()||"normal"){
+ if(themeSelect)themeSelect.value=theme;
+ $("themetoggle").textContent=theme==="dark"?"Light theme":"Dark theme";
 }
-// Light mode is the HTML default, so the page is correct before JavaScript runs.
-// Users can still switch to dark mode manually.
-applyTheme(true);
-$("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("dark"));
+function applyTheme(theme){
+ const saved=window.SuttonTheme?.set(theme)??false;
+ syncThemeControls(window.SuttonTheme?.get()||"normal");
+ if(!saved)toast("Browser storage is unavailable. Your theme may not persist.");
+}
+syncThemeControls();
+themeSelect.addEventListener("change",()=>applyTheme(themeSelect.value));
+$("themetoggle").onclick=()=>applyTheme(window.SuttonTheme?.get()==="dark"?"normal":"dark");
+window.addEventListener("sutton-theme-change",event=>syncThemeControls(event.detail?.theme));
 function openShortcuts(){$("shortcutmodal").style.display="flex"}
 function closeShortcuts(){$("shortcutmodal").style.display="none"}
 $("shortcuts").onclick=openShortcuts;
@@ -306,7 +329,7 @@ $("shortcutmodal").addEventListener("click",e=>{if(e.target.id==="shortcutmodal"
 filterInput.addEventListener("keydown",e=>{if(e.key==="Escape"){filterInput.value="";filterChatList();filterInput.blur()}});
 document.addEventListener("keydown",e=>{
  const mod=e.ctrlKey||e.metaKey;
- if(e.key==="Escape"){closeShortcuts();if($("modal").style.display==="flex")$("modal").style.display="none";return}
+ if(e.key==="Escape"){closeShortcuts();if($("modal").style.display==="flex")$("modal").style.display="none";if($("settingsmodal").style.display==="flex")closeSettings();return}
  if(mod&&e.key.toLowerCase()==="k"){e.preventDefault();filterInput.focus();filterInput.select()}
  if(mod&&e.shiftKey&&e.key.toLowerCase()==="o"){e.preventDefault();$("newb").click();inp.focus()}
  if(mod&&e.key==="/"){e.preventDefault();inp.focus()}
