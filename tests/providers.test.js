@@ -218,3 +218,13 @@ test("Chat limits image attachments to two per user message", async () => {
   });
   assert.equal(result.statusCode, 400);
 });
+
+test("cross-site browser requests cannot trigger paid provider endpoints", async () => {
+  const imageHandler = (await import("../api/image.js")).default;
+  const researchHandler = (await import("../api/research.js")).default;
+  for (const handler of [chatHandler, imageHandler, researchHandler]) {
+    const res = responseRecorder();
+    await handler({ method: "POST", headers: { "sec-fetch-site": "cross-site" }, body: {} }, res);
+    assert.equal(res.statusCode, 403);
+  }
+});

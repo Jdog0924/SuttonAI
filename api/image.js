@@ -6,6 +6,7 @@ export default async function handler(req, res) {
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  if (req.headers?.["sec-fetch-site"] === "cross-site") return res.status(403).json({ error: "Cross-site requests are not allowed." });
 
   const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
   if (Buffer.byteLength(JSON.stringify(body), "utf8") > 12000) {
