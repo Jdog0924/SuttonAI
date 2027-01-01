@@ -119,7 +119,7 @@ try {
   assert.equal(await page.locator("#chatsettings .menu-panel").isHidden(), true);
   assert.equal(await page.locator("#providerinfo .provider-panel").isHidden(), true);
   await page.locator("#providerinfo summary").click();
-  assert.match(await page.locator(".provider-panel").innerText(), /may incur charges/);
+  assert.match(await page.locator(".provider-panel").innerText(), /may incur usage charges/);
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#providerinfo").evaluate(el => el.open), false);
   await page.locator("#chatsettings summary").click();
