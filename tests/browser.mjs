@@ -114,6 +114,32 @@ try {
   assert.equal(await page.locator("body").evaluate(el => el.classList.contains("light")), true);
   assert.equal(await page.locator("#stop").isHidden(), true);
 
+  assert.equal(await page.locator("#hero p").count(), 0, "The home screen should not repeat prompt guidance.");
+  assert.equal(await page.locator("#hero .card").count(), 6);
+  assert.equal(await page.locator("#chatsettings .menu-panel").isHidden(), true);
+  assert.equal(await page.locator("#providerinfo .provider-panel").isHidden(), true);
+  await page.locator("#providerinfo summary").click();
+  assert.match(await page.locator(".provider-panel").innerText(), /may incur usage charges/);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#providerinfo").evaluate(el => el.open), false);
+  await page.locator("#chatsettings summary").click();
+  for (const theme of ["dark", "old-money", "fun"]) {
+    await page.locator("#themechoice").selectOption(theme);
+    assert.equal(await page.locator("body").evaluate((el, value) => el.classList.contains(value), theme), true);
+  }
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator("body").evaluate(el => el.classList.contains("fun")), true, "Theme must persist across reloads.");
+  await page.locator("#chatsettings summary").click();
+  await page.locator("#themechoice").selectOption("light");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 700 });
+  assert.ok(await page.locator("#hero .card").last().isVisible());
+  assert.ok(await page.locator("#in").isVisible());
+  await page.keyboard.press("Control+k");
+  assert.equal(await page.locator("#side").evaluate(el => el.classList.contains("open")), true);
+  assert.equal(await page.locator("#chatfilter").evaluate(el => document.activeElement === el), true);
+  await page.locator("#ov").click({ position: { x: 375, y: 30 } });
+  await page.setViewportSize({ width: 1280, height: 820 });
   await page.locator("#in").fill("Test a stoppable streaming response");
   await page.locator("#send").click();
   await page.locator("#stop").waitFor({ state: "visible" });
