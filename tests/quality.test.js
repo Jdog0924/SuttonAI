@@ -43,8 +43,9 @@ test("Public pages avoid remote font dependencies", () => {
 
 test("Chat defaults to the light theme and validates upload types", async () => {
   const chatJs = await readFile(new URL("../chat.js", import.meta.url), "utf8");
-  assert.match(chatJs, /applyTheme\(true\)/);
-  assert.match(chatJs, /Light mode is the HTML default/);
+  assert.match(chat, /<body class="light">/);
+  assert.match(chatJs, /applyTheme\(readSetting\("sutton_theme","light"\)\)/);
+  assert.match(chatJs, /writeSetting\("sutton_theme",themeChoice.value\)/);
   assert.match(chatJs, /function readSetting\(key,fallback\)/);
   assert.match(chatJs, /function writeSetting\(key,value\)/);
   assert.match(chat, /image\/jpeg/);
@@ -144,5 +145,5 @@ test("Public client files contain no server environment access, key-shaped secre
 
 test("Provider cost notice appears once beside the model controls", () => {
   assert.equal((chat.match(/Auto uses Groq only/g) || []).length, 1);
-  assert.match(chat, /model-cost-note/);
+  assert.match(chat, /class="modelbar"[\s\S]*?<details id="providerinfo"[\s\S]*?Auto uses Groq only[\s\S]*?<\/details>/);
 });
