@@ -52,7 +52,7 @@ function renderList(){
   });
 }
 function hero(){
-  log.innerHTML='<div id="hero"><div class="mark">S</div><h2>What can I help with?</h2><p>'+(incog?"Nothing in this chat is saved, and memory is off.":"Ask me anything, or pick one to start.")+'</p><div class="cards">'+CARDS.map((c,i)=>'<button class="card" data-i="'+i+'"><b>'+c[0]+'</b><span>'+c[1]+'</span></button>').join("")+'</div></div>';
+  log.innerHTML='<div id="hero"><h2>What can I help with?</h2><div class="cards">'+CARDS.map((c,i)=>'<button class="card" data-i="'+i+'">'+c[0]+'</button>').join("")+'</div></div>';
   log.querySelectorAll(".card").forEach(b=>b.onclick=()=>{inp.value=CARDS[b.dataset.i][2];go()});
 }
 function add(role,html){
@@ -288,16 +288,18 @@ $("clearchat").onclick=()=>{
  if(!confirm("Clear all messages in this conversation? This cannot be undone."))return;
  cur.msgs=[];save();render();toast("Conversation cleared");
 };
-function applyTheme(light){
- document.body.classList.toggle("light",light);
- document.body.classList.toggle("dark",!light);
- writeSetting("sutton_theme",light?"light":"dark");
- $("themetoggle").textContent=light?"Dark theme":"Light theme";
+const themeChoice=$("themechoice"),themes=["light","dark","old-money","fun"];
+function applyTheme(theme){
+ if(!themes.includes(theme))theme="light";
+ document.body.classList.remove(...themes);
+ document.body.classList.add(theme);
+ themeChoice.value=theme;
 }
-// Light mode is the HTML default, so the page is correct before JavaScript runs.
-// Users can still switch to dark mode manually.
-applyTheme(true);
-$("themetoggle").onclick=()=>applyTheme(!document.body.classList.contains("dark"));
+applyTheme(readSetting("sutton_theme","light"));
+themeChoice.onchange=()=>{applyTheme(themeChoice.value);if(!writeSetting("sutton_theme",themeChoice.value))toast("Theme could not be saved in this browser.")};
+const popmenus=[$("chatsettings"),$("providerinfo")];
+document.addEventListener("click",e=>{for(const menu of popmenus)if(menu.open&&!menu.contains(e.target))menu.open=false});
+for(const id of ["exportchat","clearchat","shortcuts"])$(id).addEventListener("click",()=>$("chatsettings").open=false);
 function openShortcuts(){$("shortcutmodal").style.display="flex"}
 function closeShortcuts(){$("shortcutmodal").style.display="none"}
 $("shortcuts").onclick=openShortcuts;
@@ -306,8 +308,8 @@ $("shortcutmodal").addEventListener("click",e=>{if(e.target.id==="shortcutmodal"
 filterInput.addEventListener("keydown",e=>{if(e.key==="Escape"){filterInput.value="";filterChatList();filterInput.blur()}});
 document.addEventListener("keydown",e=>{
  const mod=e.ctrlKey||e.metaKey;
- if(e.key==="Escape"){closeShortcuts();if($("modal").style.display==="flex")$("modal").style.display="none";return}
- if(mod&&e.key.toLowerCase()==="k"){e.preventDefault();filterInput.focus();filterInput.select()}
+ if(e.key==="Escape"){for(const menu of popmenus)if(menu.open){menu.open=false;menu.querySelector("summary").focus();return}closeShortcuts();if($("modal").style.display==="flex")$("modal").style.display="none";return}
+ if(mod&&e.key.toLowerCase()==="k"){e.preventDefault();if(matchMedia("(max-width:760px)").matches)$("menu").click();filterInput.focus();filterInput.select()}
  if(mod&&e.shiftKey&&e.key.toLowerCase()==="o"){e.preventDefault();$("newb").click();inp.focus()}
  if(mod&&e.key==="/"){e.preventDefault();inp.focus()}
 });
