@@ -6,8 +6,11 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (req.headers?.["sec-fetch-site"] === "cross-site") return res.status(403).json({ error: "Cross-site requests are not allowed." });
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  if (JSON.stringify(body).length > 5000) return res.status(413).json({ error: "Request is too large." });
+  const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+  let bodyBytes;
+  try { bodyBytes = Buffer.byteLength(JSON.stringify(body), "utf8"); }
+  catch { return res.status(400).json({ error: "Invalid request body." }); }
+  if (bodyBytes > 5000) return res.status(413).json({ error: "Request is too large." });
   const query = typeof body.query === "string" ? body.query.trim() : "";
   if (!query) return res.status(400).json({ error: "Enter a research question first." });
   if (query.length > 800) return res.status(400).json({ error: "Keep research questions under 800 characters." });
@@ -32,11 +35,11 @@ export default async function handler(req, res) {
     });
     if (!response.ok) return res.status(502).json({ error: "The research provider could not complete the request." });
     const data = await response.json().catch(() => ({}));
-    const sources = (Array.isArray(data.results) ? data.results : []).slice(0, 5).map((item) => {
+    const sources = (Array.isArray(data?.results) ? data.results : []).slice(0, 25).filter(item => item && typeof item === "object" && !Array.isArray(item)).map((item) => {
       let url = "";
       try {
         const parsed = new URL(typeof item.url === "string" ? item.url : "");
-        if (parsed.protocol === "https:" || parsed.protocol === "http:") url = parsed.href.slice(0, 2048);
+        if ((parsed.protocol === "https:" || parsed.protocol === "http:") && !parsed.username && !parsed.password && parsed.href.length <= 2048) url = parsed.href;
       } catch {}
       return {
         title: typeof item.title === "string" ? item.title.trim().slice(0, 240) : "Source",
@@ -44,7 +47,7 @@ export default async function handler(req, res) {
         content: typeof item.content === "string" ? item.content.trim().slice(0, 3000) : "",
         publishedDate: typeof item.published_date === "string" ? item.published_date.slice(0, 40) : null
       };
-    }).filter((item) => item.url && item.content);
+    }).filter((item) => item.url && item.content).slice(0, 5);
     if (!sources.length) return res.status(404).json({ error: "No useful sources were found. Try a more specific query." });
     return res.status(200).json({ sources, query });
   } catch {
