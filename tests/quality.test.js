@@ -147,3 +147,11 @@ test("Provider cost notice appears once beside the model controls", () => {
   assert.equal((chat.match(/Auto uses Groq only/g) || []).length, 1);
   assert.match(chat, /class="modelbar"[\s\S]*?<details id="providerinfo"[\s\S]*?Auto uses Groq only[\s\S]*?<\/details>/);
 });
+
+
+test("All public pages use the same color for visited and unvisited links", () => {
+  for (const [name, html] of [["home", home], ["chat", chat], ["studio", studio], ["privacy", privacy], ["terms", terms], ["storage", cookiePolicy]]) {
+    assert.match(html, /:where\(a:link,a:visited\)\{color:[^}]+\}/, name + " must not use the browser's purple visited-link color");
+    assert.match(html, /a:focus-visible/, name + " must retain keyboard focus indication");
+  }
+});

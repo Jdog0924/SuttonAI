@@ -339,6 +339,9 @@ body.dark .menu-panel .toolbtn:hover{background:var(--bub)}
 @media(max-width:760px){#top{padding:8px 12px}#menu{display:block;border-radius:8px}#menu:hover{background:var(--bub)}#chat{padding:12px 14px}#bar{padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px))}#hero h2{margin-bottom:20px}}
 @media(max-width:380px){.modelbar select{max-width:49%}#providerinfo{margin-left:0}.card{padding:8px 12px}}
 
+
+/* Visited links use the same palette as unvisited links. */
+:where(a:link,a:visited){color:var(--text)}
 </style>
 </head>
 <body class="light">
