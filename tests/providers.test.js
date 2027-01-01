@@ -228,3 +228,27 @@ test("cross-site browser requests cannot trigger paid provider endpoints", async
     assert.equal(res.statusCode, 403);
   }
 });
+
+test("Research discards invalid results and returns valid sources", async () => {
+  restoreEnv();
+  process.env.TAVILY_API_KEY = "test-secret";
+  const researchHandler = (await import("../api/research.js")).default;
+  globalThis.fetch = async () => jsonResponse({ results: [
+    null, 42, { url: "javascript:alert(1)", content: "unsafe" },
+    { url: "https://user:pass@example.com/", content: "credential URL" },
+    { url: "https://example.com/" + "a".repeat(2100), content: "oversized URL" },
+    { url: "https://example.org/article", title: "Valid", content: "Useful evidence" }
+  ] });
+  const result = await invoke(researchHandler, { query: "Research test" });
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(result.payload.sources.map(item => item.url), ["https://example.org/article"]);
+});
+
+test("Research rejects oversized UTF-8 requests before calling provider", async () => {
+  restoreEnv();
+  process.env.TAVILY_API_KEY = "test-secret";
+  const researchHandler = (await import("../api/research.js")).default;
+  globalThis.fetch = async () => { throw new Error("Provider should not be called"); };
+  const result = await invoke(researchHandler, { query: "Test", padding: "界".repeat(1800) });
+  assert.equal(result.statusCode, 413);
+});
